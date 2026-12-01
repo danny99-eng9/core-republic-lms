@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+/*
+  CORE REPUBLIC design tokens
+  Navy  #071D40 · Gold #D7A12B · White #FFFFFF · Light grey #F2F4F7 · Dark text #172033
+  Minimal, premium, restrained gold accents. No decorative gradients.
+*/
+
+@theme {
+  --color-navy-50: #eef3fa;
+  --color-navy-100: #d9e4f2;
+  --color-navy-200: #b3c9e4;
+  --color-navy-300: #84a7d1;
+  --color-navy-400: #4f7cb4;
+  --color-navy-500: #2c5a94;
+  --color-navy-600: #1a4476;
+  --color-navy-700: #11325a;
+  --color-navy-800: #0b2547;
+  --color-navy-900: #071d40;
+  --color-navy-950: #04122a;
+
+  --color-gold-50: #fbf6e9;
+  --color-gold-100: #f5e9c8;
+  --color-gold-200: #ecd48f;
+  --color-gold-300: #e2be57;
+  --color-gold-400: #dbaf3a;
+  --color-gold-500: #d7a12b;
+  --color-gold-600: #b98620;
+  --color-gold-700: #96691a;
+  --color-gold-800: #7a5418;
+  --color-gold-900: #664517;
+
+  --color-mist: #f2f4f7;
+  --color-ink: #172033;
+
+  --font-sans: var(--font-geist-sans), ui-sans-system, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #172033;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus for keyboard navigation (WCAG 2.2 AA) */
+:focus-visible {
+  outline: 2px solid var(--color-gold-500);
+  outline-offset: 2px;
+}
