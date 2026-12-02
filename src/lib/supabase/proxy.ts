@@ -35,7 +35,24 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: getUser() revalidates the session with the Supabase server.
   // Do not replace with getSession(), which trusts the cookie alone.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Optimistic route protection: dashboard areas require a session.
+  // (Full role/approval authorization happens server-side in each layout.)
+  const { pathname } = request.nextUrl;
+  const isDashboardPath = /^\/(student|teacher|admin)(\/|$)/.test(pathname);
+  if (!user && isDashboardPath) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", pathname);
+    const redirectResponse = NextResponse.redirect(loginUrl);
+    response.cookies.getAll().forEach((cookie) =>
+      redirectResponse.cookies.set(cookie)
+    );
+    return redirectResponse;
+  }
 
   return response;
 }
