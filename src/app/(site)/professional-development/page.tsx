@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero, Section } from "@/components/layout/page-hero";
+import { SITE_IMAGES } from "@/lib/brand";
 import { CheckCircle2 } from "lucide-react";
 import { LIFE_SKILLS } from "@/lib/content";
 
@@ -11,6 +12,8 @@ export default function ProfessionalDevelopmentPage() {
       <PageHero
         title="Professional development"
         intro="Skills that build confident communicators and capable leaders — for students preparing for the future and professionals investing in their growth."
+        image={SITE_IMAGES.professional}
+        imageAlt="A professional woman learning online from her office desk"
       />
       <Section>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

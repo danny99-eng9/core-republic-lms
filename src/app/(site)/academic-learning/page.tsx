@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero, Section } from "@/components/layout/page-hero";
+import { SITE_IMAGES } from "@/lib/brand";
 import { CheckCircle2 } from "lucide-react";
 import { SUBJECTS } from "@/lib/content";
 
@@ -11,6 +12,8 @@ export default function AcademicLearningPage() {
       <PageHero
         title="Academic learning"
         intro="Personalised academic support for primary and secondary learners, and university-level students — taught to the U.S. Curriculum by experienced and professional tutors."
+        image={SITE_IMAGES.academic}
+        imageAlt="A CORE REPUBLIC tutor guiding two pupils through a workbook"
       />
       <Section>
         <h2 className="text-xl font-bold text-navy-900">Subjects we offer</h2>

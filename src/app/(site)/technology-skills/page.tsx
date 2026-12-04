@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero, Section } from "@/components/layout/page-hero";
+import { SITE_IMAGES } from "@/lib/brand";
 import { CheckCircle2 } from "lucide-react";
 import { TECHNOLOGY_SKILLS } from "@/lib/content";
 
@@ -11,6 +12,8 @@ export default function TechnologySkillsPage() {
       <PageHero
         title="Technology & future-ready skills"
         intro="Practical digital skills that prepare learners for the modern world — from first steps in digital literacy to coding, robotics and artificial intelligence."
+        image={SITE_IMAGES.technology}
+        imageAlt="A student learning to code with a robotics kit beside her laptop"
       />
       <Section>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

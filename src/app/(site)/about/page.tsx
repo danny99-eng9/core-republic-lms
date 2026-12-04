@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero, Section } from "@/components/layout/page-hero";
+import { SITE_IMAGES } from "@/lib/brand";
 import { BRAND_TAGLINE } from "@/lib/brand";
 
 export const metadata: Metadata = { title: "About CORE REPUBLIC" };
@@ -10,6 +11,8 @@ export default function AboutPage() {
       <PageHero
         title="About CORE REPUBLIC"
         intro={`${BRAND_TAGLINE} CORE REPUBLIC is an educational and professional learning organisation.`}
+        image={SITE_IMAGES.hero}
+        imageAlt="A mother smiling beside her son during his online lesson at home"
       />
       <Section>
         <div className="max-w-3xl space-y-5 text-ink/85">

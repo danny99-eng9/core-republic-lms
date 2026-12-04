@@ -1,12 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
-import {
-  LOGO_PATH,
-  BRAND_HEADLINE,
-  BRAND_TAGLINE,
-  CONTACT_PHONE,
-} from "@/lib/brand";
+import { ArrowRight, CheckCircle2, GraduationCap, MonitorPlay } from "lucide-react";
+import { SITE_IMAGES, BRAND_HEADLINE, BRAND_TAGLINE, CONTACT_PHONE } from "@/lib/brand";
 import {
   SUBJECTS,
   TECHNOLOGY_SKILLS,
@@ -16,13 +11,44 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Section } from "@/components/layout/page-hero";
+import { Reveal } from "@/components/ui/reveal";
+
+const PROGRAMME_CARDS = [
+  {
+    title: "Academic Learning",
+    text: "Primary, secondary and university-level subjects — Mathematics, English, Sciences, Coding and more, taught to the U.S. Curriculum.",
+    href: "/academic-learning",
+    image: SITE_IMAGES.academic,
+    alt: "A CORE REPUBLIC tutor guiding two pupils through a workbook",
+  },
+  {
+    title: "Technology Skills",
+    text: "Coding & programming, robotics, AI fundamentals, web design and digital literacy for the world your child is growing into.",
+    href: "/technology-skills",
+    image: SITE_IMAGES.technology,
+    alt: "A student learning to code with a robotics kit beside her laptop",
+  },
+  {
+    title: "Professional Development",
+    text: "Career-building courses and life skills — public speaking, leadership, communication and critical thinking for adults and young professionals.",
+    href: "/professional-development",
+    image: SITE_IMAGES.professional,
+    alt: "A professional woman learning online from her office desk",
+  },
+];
 
 export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="bg-navy-900">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
+      <section
+        className="bg-navy-900"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse 60% 50% at 85% 0%, rgba(215,161,43,0.14), transparent 60%)",
+        }}
+      >
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
           <div>
             <p className="text-sm font-semibold uppercase tracking-widest text-gold-400">
               {BRAND_TAGLINE}
@@ -55,90 +81,177 @@ export default function HomePage() {
               </a>
             </p>
           </div>
-          <div className="flex justify-center lg:justify-end">
-            <Image
-              src={LOGO_PATH}
-              alt="CORE REPUBLIC — Developing People. Building Capacity. Transforming Futures."
-              width={420}
-              height={420}
-              priority
-              className="w-full max-w-sm object-contain"
+
+          {/* Hero photograph with floating detail cards */}
+          <div className="relative mx-auto w-full max-w-xl lg:mx-0">
+            <div
+              className="absolute -right-3 -top-3 h-full w-full rounded-[1.75rem] border border-gold-500/40"
+              aria-hidden
             />
+            <Image
+              src={SITE_IMAGES.hero}
+              alt="A mother smiling beside her son during his online lesson at home"
+              width={1200}
+              height={900}
+              priority
+              className="relative aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-2xl ring-1 ring-white/20"
+            />
+            <div className="animate-float absolute -left-3 top-6 flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 shadow-xl sm:-left-6">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+              </span>
+              <div className="text-left">
+                <p className="text-sm font-semibold leading-tight text-navy-900">
+                  Live online classes
+                </p>
+                <p className="text-xs leading-tight text-ink/60">
+                  One-on-one &amp; small groups
+                </p>
+              </div>
+            </div>
+            <div className="animate-float-delayed absolute -bottom-5 right-4 flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 shadow-xl">
+              <GraduationCap className="h-6 w-6 text-gold-600" aria-hidden />
+              <div className="text-left">
+                <p className="text-sm font-semibold leading-tight text-navy-900">
+                  U.S. Curriculum
+                </p>
+                <p className="text-xs leading-tight text-ink/60">
+                  Experienced, professional tutors
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Subjects */}
+      {/* Programmes */}
       <Section>
-        <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
-          Subjects we offer
-        </h2>
-        <p className="mt-2 max-w-2xl text-ink/70">
-          Primary, secondary and university-level academic support, taught to
-          the U.S. Curriculum by experienced and professional tutors.
-        </p>
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {SUBJECTS.map((subject) => (
-            <li
-              key={subject}
-              className="rounded-xl border border-navy-100 bg-white px-4 py-3 text-sm font-medium text-navy-900"
-            >
-              {subject}
-            </li>
+        <Reveal>
+          <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+            Programmes for every learner
+          </h2>
+          <p className="mt-2 max-w-2xl text-ink/70">
+            From a child&apos;s first steps in mathematics to the professional
+            skills that build careers — learning that meets each student where
+            they are.
+          </p>
+        </Reveal>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {PROGRAMME_CARDS.map((card, i) => (
+            <Reveal key={card.title} delay={i * 120}>
+              <Link
+                href={card.href}
+                className="group block overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+              >
+                <div className="overflow-hidden">
+                  <Image
+                    src={card.image}
+                    alt={card.alt}
+                    width={880}
+                    height={560}
+                    className="aspect-[11/7] w-full object-cover transition duration-700 group-hover:scale-105"
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-lg font-bold text-navy-900">{card.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                    {card.text}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-700">
+                    Explore
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                      aria-hidden
+                    />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
           ))}
-        </ul>
-        <Button asChild variant="outline" className="mt-8">
-          <Link href="/academic-learning">More about academic learning</Link>
-        </Button>
+        </div>
+      </Section>
+
+      {/* Subjects */}
+      <Section muted>
+        <Reveal>
+          <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+            Subjects we offer
+          </h2>
+          <p className="mt-2 max-w-2xl text-ink/70">
+            Primary, secondary and university-level academic support, taught to
+            the U.S. Curriculum by experienced and professional tutors.
+          </p>
+        </Reveal>
+        <Reveal delay={100}>
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {SUBJECTS.map((subject) => (
+              <li
+                key={subject}
+                className="rounded-xl border border-navy-100 bg-white px-4 py-3 text-sm font-medium text-navy-900 transition duration-300 hover:-translate-y-0.5 hover:border-gold-400 hover:shadow-md"
+              >
+                {subject}
+              </li>
+            ))}
+          </ul>
+          <Button asChild variant="outline" className="mt-8">
+            <Link href="/academic-learning">More about academic learning</Link>
+          </Button>
+        </Reveal>
       </Section>
 
       {/* Skills */}
-      <Section muted>
+      <Section>
         <div className="grid gap-10 lg:grid-cols-2">
-          <Card>
-            <CardContent>
-              <h2 className="text-xl font-bold text-navy-900">
-                Technology &amp; future-ready skills
-              </h2>
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {TECHNOLOGY_SKILLS.map((skill) => (
-                  <li key={skill} className="flex gap-2 text-sm text-ink/85">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-              <Button asChild variant="outline" size="sm" className="mt-6">
-                <Link href="/technology-skills">Explore technology skills</Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <Reveal>
+            <Card className="h-full transition duration-300 hover:shadow-lg">
+              <CardContent>
+                <h2 className="flex items-center gap-2 text-xl font-bold text-navy-900">
+                  <MonitorPlay className="h-6 w-6 text-gold-600" aria-hidden />
+                  Technology &amp; future-ready skills
+                </h2>
+                <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {TECHNOLOGY_SKILLS.map((skill) => (
+                    <li key={skill} className="flex gap-2 text-sm text-ink/85">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+                <Button asChild variant="outline" size="sm" className="mt-6">
+                  <Link href="/technology-skills">Explore technology skills</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </Reveal>
 
-          <Card>
-            <CardContent>
-              <h2 className="text-xl font-bold text-navy-900">
-                Life skills we teach
-              </h2>
-              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-                {LIFE_SKILLS.map((skill) => (
-                  <li key={skill} className="flex gap-2 text-sm text-ink/85">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-sm text-ink/60">
-                And many other valuable 21st-century skills.
-              </p>
-            </CardContent>
-          </Card>
+          <Reveal delay={120}>
+            <Card className="h-full transition duration-300 hover:shadow-lg">
+              <CardContent>
+                <h2 className="text-xl font-bold text-navy-900">
+                  Life skills we teach
+                </h2>
+                <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {LIFE_SKILLS.map((skill) => (
+                    <li key={skill} className="flex gap-2 text-sm text-ink/85">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-gold-600" />
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-sm text-ink/60">
+                  And many other valuable 21st-century skills.
+                </p>
+              </CardContent>
+            </Card>
+          </Reveal>
         </div>
       </Section>
 
       {/* Why choose us */}
-      <Section>
+      <Section muted>
         <div className="grid items-start gap-10 lg:grid-cols-2">
-          <div>
+          <Reveal>
             <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
               Why choose CORE REPUBLIC?
             </h2>
@@ -154,37 +267,66 @@ export default function HomePage() {
                 </li>
               ))}
             </ul>
-          </div>
-          <Card className="border-gold-200 bg-gold-50">
-            <CardContent>
-              <h3 className="text-lg font-bold text-navy-900">
-                How enrolment works
-              </h3>
-              <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm text-ink/85">
-                <li>
-                  <strong>Create your account</strong> — register with your
-                  details and learning interests.
-                </li>
-                <li>
-                  <strong>Verify your email</strong> — click the link we send
-                  you to confirm your address.
-                </li>
-                <li>
-                  <strong>Account review</strong> — our team reviews and
-                  approves your account.
-                </li>
-                <li>
-                  <strong>Start learning</strong> — sign in to your dashboard
-                  to see your classes, lessons and assignments.
-                </li>
-              </ol>
-              <Button asChild variant="gold" className="mt-6">
-                <Link href="/register">Register now</Link>
-              </Button>
-            </CardContent>
-          </Card>
+          </Reveal>
+          <Reveal delay={120}>
+            <Card className="border-gold-200 bg-gold-50">
+              <CardContent>
+                <h3 className="text-lg font-bold text-navy-900">
+                  How enrolment works
+                </h3>
+                <ol className="mt-5 space-y-4 text-sm text-ink/85">
+                  {[
+                    ["Create your account", "Register with your details and learning interests."],
+                    ["Verify your email", "Click the link we send you to confirm your address."],
+                    ["Account review", "Our team reviews and approves your account."],
+                    ["Start learning", "Sign in to your dashboard to see your classes, lessons and assignments."],
+                  ].map(([title, text], i) => (
+                    <li key={title} className="flex gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-500 text-sm font-bold text-navy-950">
+                        {i + 1}
+                      </span>
+                      <span>
+                        <strong className="text-navy-900">{title}</strong> — {text}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+                <Button asChild variant="gold" className="mt-6">
+                  <Link href="/register">Register now</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </Reveal>
         </div>
       </Section>
+
+      {/* Closing call to action */}
+      <section className="bg-navy-950">
+        <Reveal className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
+          <p className="text-sm font-semibold uppercase tracking-widest text-gold-400">
+            {BRAND_TAGLINE}
+          </p>
+          <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-bold text-white sm:text-4xl">
+            Give your child the CORE REPUBLIC advantage
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-white/75">
+            Registration is open now. Create an account, and our team will
+            review it and help you take the next step.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild variant="gold" size="lg">
+              <Link href="/register">Create your account</Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              className="bg-white/10 text-white hover:bg-white/20"
+            >
+              <a href={`tel:${CONTACT_PHONE}`}>Call {CONTACT_PHONE}</a>
+            </Button>
+          </div>
+        </Reveal>
+      </section>
     </>
   );
 }
