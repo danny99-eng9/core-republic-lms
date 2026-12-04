@@ -65,7 +65,7 @@ export default async function AdminApprovalsPage({
   let query = supabase
     .from("approval_requests")
     .select(
-      "id, status, created_at, profiles(full_name, email, phone, learning_category, learning_interests)"
+      "id, status, created_at, profiles!approval_requests_user_id_fkey(full_name, email, phone, learning_category, learning_interests)"
     )
     .order("created_at", { ascending: false });
   if (filter !== "all") query = query.eq("status", filter);
