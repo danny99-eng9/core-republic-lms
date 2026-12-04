@@ -12,7 +12,7 @@ export default function AboutPage() {
         title="About CORE REPUBLIC"
         intro={`${BRAND_TAGLINE} CORE REPUBLIC is an educational and professional learning organisation.`}
         image={SITE_IMAGES.hero}
-        imageAlt="A mother smiling beside her son during his online lesson at home"
+        imageAlt="A CORE REPUBLIC tutor helping two school pupils with their workbook"
       />
       <Section>
         <div className="max-w-3xl space-y-5 text-ink/85">

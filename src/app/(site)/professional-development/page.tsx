@@ -13,7 +13,7 @@ export default function ProfessionalDevelopmentPage() {
         title="Professional development"
         intro="Skills that build confident communicators and capable leaders — for students preparing for the future and professionals investing in their growth."
         image={SITE_IMAGES.professional}
-        imageAlt="A professional woman learning online from her office desk"
+        imageAlt="A CORE REPUBLIC tutor delivering an online lesson from her desk"
       />
       <Section>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

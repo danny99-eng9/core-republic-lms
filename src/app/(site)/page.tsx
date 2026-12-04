@@ -19,7 +19,7 @@ const PROGRAMME_CARDS = [
     text: "Primary, secondary and university-level subjects — Mathematics, English, Sciences, Coding and more, taught to the U.S. Curriculum.",
     href: "/academic-learning",
     image: SITE_IMAGES.academic,
-    alt: "A CORE REPUBLIC tutor guiding two pupils through a workbook",
+    alt: "A student studying with his laptop and notebook while a tutor assists him",
   },
   {
     title: "Technology Skills",
@@ -33,7 +33,7 @@ const PROGRAMME_CARDS = [
     text: "Career-building courses and life skills — public speaking, leadership, communication and critical thinking for adults and young professionals.",
     href: "/professional-development",
     image: SITE_IMAGES.professional,
-    alt: "A professional woman learning online from her office desk",
+    alt: "A CORE REPUBLIC tutor delivering an online lesson from her desk",
   },
 ];
 
@@ -90,11 +90,11 @@ export default function HomePage() {
             />
             <Image
               src={SITE_IMAGES.hero}
-              alt="A mother smiling beside her son during his online lesson at home"
+              alt="A CORE REPUBLIC tutor helping two school pupils with their workbook"
               width={1200}
               height={900}
               priority
-              className="relative aspect-[4/3] w-full rounded-[1.75rem] object-cover shadow-2xl ring-1 ring-white/20"
+              className="relative aspect-[3/2] w-full rounded-[1.75rem] object-cover shadow-2xl ring-1 ring-white/20"
             />
             <div className="animate-float absolute -left-3 top-6 flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 shadow-xl sm:-left-6">
               <span className="relative flex h-2.5 w-2.5">

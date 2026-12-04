@@ -13,7 +13,7 @@ export default function AcademicLearningPage() {
         title="Academic learning"
         intro="Personalised academic support for primary and secondary learners, and university-level students — taught to the U.S. Curriculum by experienced and professional tutors."
         image={SITE_IMAGES.academic}
-        imageAlt="A CORE REPUBLIC tutor guiding two pupils through a workbook"
+        imageAlt="A student studying with his laptop and notebook while a tutor assists him"
       />
       <Section>
         <h2 className="text-xl font-bold text-navy-900">Subjects we offer</h2>

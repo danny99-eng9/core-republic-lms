@@ -13,8 +13,8 @@ export const FLYER_TAGLINE = "Shaping Minds. Building Futures. Achieving Excelle
 
 /** Warm photography used across the public website (public/images/). */
 export const SITE_IMAGES = {
-  hero: "/images/hero-learning.jpg",
-  academic: "/images/academic-tutoring.jpg",
+  hero: "/images/file_0000000096d881f5864eaa2cbb4c6386.png",
+  academic: "/images/file_00000000a08481f58c9d5bfc330bec9c.png",
   technology: "/images/tech-skills.jpg",
-  professional: "/images/professional-development.jpg",
+  professional: "/images/file_00000000765481f58075f283f725ad42.png",
 } as const;
