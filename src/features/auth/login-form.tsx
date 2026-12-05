@@ -5,6 +5,7 @@ import Link from "next/link";
 import { signInAction, type FormState } from "@/features/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export function LoginForm({ initialError }: { initialError?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(
@@ -29,7 +30,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
       </div>
       <div>
         <Label htmlFor="password">Password</Label>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required className="mt-1" />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required className="mt-1" />
         {state.fieldErrors?.password ? (
           <p role="alert" className="mt-1 text-sm text-red-700">{state.fieldErrors.password[0]}</p>
         ) : null}

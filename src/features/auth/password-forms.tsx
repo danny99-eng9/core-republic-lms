@@ -9,6 +9,7 @@ import {
 } from "@/features/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 export function ForgotPasswordForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(
@@ -64,14 +65,14 @@ export function ResetPasswordForm() {
       ) : null}
       <div>
         <Label htmlFor="password">New password</Label>
-        <Input id="password" name="password" type="password" autoComplete="new-password" required className="mt-1" />
+        <PasswordInput id="password" name="password" autoComplete="new-password" required className="mt-1" />
         {state.fieldErrors?.password ? (
           <p role="alert" className="mt-1 text-sm text-red-700">{state.fieldErrors.password[0]}</p>
         ) : null}
       </div>
       <div>
         <Label htmlFor="confirmPassword">Confirm new password</Label>
-        <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" required className="mt-1" />
+        <PasswordInput id="confirmPassword" name="confirmPassword" autoComplete="new-password" required className="mt-1" />
         {state.fieldErrors?.confirmPassword ? (
           <p role="alert" className="mt-1 text-sm text-red-700">{state.fieldErrors.confirmPassword[0]}</p>
         ) : null}

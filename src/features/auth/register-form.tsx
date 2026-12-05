@@ -7,6 +7,7 @@ import { signUpAction, type FormState } from "@/features/auth/actions";
 import { LEARNING_CATEGORIES } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 
 function FieldError({ errors, name }: { errors?: Record<string, string[]>; name: string }) {
   const message = errors?.[name]?.[0];
@@ -71,7 +72,7 @@ export function RegisterForm() {
 
       <div>
         <Label htmlFor="password">Password</Label>
-        <Input id="password" name="password" type="password" autoComplete="new-password" required className="mt-1" />
+        <PasswordInput id="password" name="password" autoComplete="new-password" required className="mt-1" />
         <p className="mt-1 text-xs text-ink/60">At least 8 characters.</p>
         <FieldError errors={state.fieldErrors} name="password" />
       </div>
