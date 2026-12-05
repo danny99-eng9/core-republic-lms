@@ -10,7 +10,10 @@ export default async function TeacherLayout({
   return (
     <DashboardShell
       area="Teacher Dashboard"
-      nav={[{ href: "/teacher", label: "Overview" }]}
+      nav={[
+        { href: "/teacher", label: "Overview" },
+        { href: "/teacher/classes", label: "My classes" },
+      ]}
       userName={ctx.fullName}
       userEmail={ctx.email}
     >

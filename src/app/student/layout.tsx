@@ -12,6 +12,7 @@ export default async function StudentLayout({
       area="Student Dashboard"
       nav={[
         { href: "/student", label: "Overview" },
+        { href: "/student/courses", label: "My learning" },
         { href: "/courses", label: "Browse courses" },
       ]}
       userName={ctx.fullName}

@@ -25,9 +25,9 @@ export default async function AdminOverviewPage() {
 
   const stats = [
     { label: "Registrations awaiting approval", value: pending, href: "/admin/approvals" },
-    { label: "Registered users", value: users },
-    { label: "Programmes", value: programs },
-    { label: "Courses", value: courses },
+    { label: "Registered users", value: users, href: "/admin/users" },
+    { label: "Programmes", value: programs, href: "/admin/programmes" },
+    { label: "Courses", value: courses, href: "/admin/courses" },
   ];
 
   return (

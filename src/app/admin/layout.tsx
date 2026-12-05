@@ -13,6 +13,10 @@ export default async function AdminLayout({
       nav={[
         { href: "/admin", label: "Overview" },
         { href: "/admin/approvals", label: "Registration approvals" },
+        { href: "/admin/users", label: "Users & roles" },
+        { href: "/admin/programmes", label: "Programmes" },
+        { href: "/admin/courses", label: "Courses" },
+        { href: "/admin/classes", label: "Classes & sessions" },
       ]}
       userName={ctx.fullName}
       userEmail={ctx.email}
