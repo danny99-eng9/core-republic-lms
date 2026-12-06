@@ -310,10 +310,14 @@ const WEEKDAY_NAMES = [
 export async function saveLiveSessionAction(formData: FormData): Promise<void> {
   const classId = str(formData, "classId");
   const title = str(formData, "title");
-  const startParts = parseNaive(str(formData, "startsAt"));
+  const startDate = str(formData, "startsDate");
+  const startTime = str(formData, "startsTime");
+  const startParts =
+    startDate && startTime ? parseNaive(`${startDate}T${startTime}`) : null;
   if (!title || !startParts)
     backTo(formData, "error", "A live session needs a title, a date and a start time.");
-  const endParts = parseNaive(str(formData, "endsAt"));
+  const endTime = str(formData, "endsTime");
+  const endParts = endTime ? parseNaive(`${startDate}T${endTime}`) : null;
   const durationMin = endParts
     ? (partsToUtcMs(endParts) - partsToUtcMs(startParts!)) / 60000
     : null;

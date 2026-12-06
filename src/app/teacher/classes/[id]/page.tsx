@@ -177,13 +177,24 @@ export default async function TeacherClassDetailPage({
                 <Input id="notes" name="notes" placeholder="e.g. Bring your workbook" className="mt-1" />
               </div>
               <div>
-                <Label htmlFor="startsAt">Starts (Nigerian time)</Label>
-                <Input id="startsAt" name="startsAt" type="datetime-local" required className="mt-1" />
+                <Label htmlFor="startsDate">Session date</Label>
+                <Input id="startsDate" name="startsDate" type="date" required className="mt-1" />
               </div>
-              <div>
-                <Label htmlFor="endsAt">Ends (optional)</Label>
-                <Input id="endsAt" name="endsAt" type="datetime-local" className="mt-1" />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label htmlFor="startsTime">Start time</Label>
+                  <Input id="startsTime" name="startsTime" type="time" required className="mt-1" />
+                </div>
+                <div>
+                  <Label htmlFor="endsTime">End time (optional)</Label>
+                  <Input id="endsTime" name="endsTime" type="time" className="mt-1" />
+                </div>
               </div>
+              <p className="-mt-1 text-xs text-ink/60 sm:col-span-2">
+                Times are Nigerian time (WAT). For repeating sessions, the date is the
+                first session's date — every session in the run uses this same start
+                and end time on its own day.
+              </p>
               <div className="sm:col-span-2">
                 <Label>Repeat on these days (optional)</Label>
                 <div className="mt-2 flex flex-wrap gap-2">
