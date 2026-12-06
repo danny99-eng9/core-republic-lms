@@ -184,6 +184,52 @@ export default async function TeacherClassDetailPage({
                 <Label htmlFor="endsAt">Ends (optional)</Label>
                 <Input id="endsAt" name="endsAt" type="datetime-local" className="mt-1" />
               </div>
+              <div className="sm:col-span-2">
+                <Label>Repeat on these days (optional)</Label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {[
+                    { value: 1, label: "Mon" },
+                    { value: 2, label: "Tue" },
+                    { value: 3, label: "Wed" },
+                    { value: 4, label: "Thu" },
+                    { value: 5, label: "Fri" },
+                    { value: 6, label: "Sat" },
+                    { value: 0, label: "Sun" },
+                  ].map((day) => (
+                    <label
+                      key={day.value}
+                      className="flex cursor-pointer items-center gap-1.5 rounded-full border border-navy-200 bg-white px-3 py-1.5 text-sm font-medium text-ink has-checked:border-navy-900 has-checked:bg-navy-900 has-checked:text-white"
+                    >
+                      <input
+                        type="checkbox"
+                        name="repeatDays"
+                        value={day.value}
+                        className="sr-only"
+                      />
+                      {day.label}
+                    </label>
+                  ))}
+                </div>
+                <div className="mt-3 flex items-center gap-2 text-sm text-ink">
+                  <Label htmlFor="repeatWeeks">Repeat for</Label>
+                  <select
+                    id="repeatWeeks"
+                    name="repeatWeeks"
+                    defaultValue="4"
+                    className="flex h-10 rounded-lg border border-navy-100 bg-white px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+                  >
+                    {[1, 2, 3, 4, 6, 8, 10, 12].map((w) => (
+                      <option key={w} value={w}>
+                        {w} week{w === 1 ? "" : "s"}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="text-ink/60">
+                    — tick the class days above and every matching day gets its own session, each one
+                    cancellable on its own. Leave all days unticked for a one-off session.
+                  </span>
+                </div>
+              </div>
               <div>
                 <Button type="submit" variant="gold" size="sm">
                   Schedule session

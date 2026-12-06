@@ -274,41 +274,147 @@ export async function deleteMaterialAction(formData: FormData): Promise<void> {
 
 // ─── Live sessions ──────────────────────────────────────────────────────────
 
-/** Form times are Nigerian time (WAT, UTC+1) — stored with that offset. */
-function watToIso(localValue: string): string | null {
-  if (!localValue) return null;
-  const withSeconds = localValue.length === 16 ? `${localValue}:00` : localValue;
-  return `${withSeconds}+01:00`;
+interface NaiveParts {
+  y: number;
+  mo: number;
+  d: number;
+  h: number;
+  mi: number;
 }
+
+function parseNaive(value: string): NaiveParts | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);
+  if (!m) return null;
+  return { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5] };
+}
+
+function partsToWatIso(p: NaiveParts): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${p.y}-${pad(p.mo)}-${pad(p.d)}T${pad(p.h)}:${pad(p.mi)}:00+01:00`;
+}
+
+function partsToUtcMs(p: NaiveParts): number {
+  return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi);
+}
+
+const WEEKDAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
 export async function saveLiveSessionAction(formData: FormData): Promise<void> {
   const classId = str(formData, "classId");
   const title = str(formData, "title");
-  const startsAt = watToIso(str(formData, "startsAt"));
-  if (!title || !startsAt) backTo(formData, "error", "A live session needs a title, a date and a start time.");
-  const endsAt = watToIso(str(formData, "endsAt"));
-  if (endsAt && endsAt <= startsAt!)
+  const startParts = parseNaive(str(formData, "startsAt"));
+  if (!title || !startParts)
+    backTo(formData, "error", "A live session needs a title, a date and a start time.");
+  const endParts = parseNaive(str(formData, "endsAt"));
+  const durationMin = endParts
+    ? (partsToUtcMs(endParts) - partsToUtcMs(startParts!)) / 60000
+    : null;
+  if (durationMin != null && durationMin <= 0)
     backTo(formData, "error", "The end time must be after the start time.");
   const ctx = await requireClassManager(classId);
-
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("live_sessions")
-    .insert({
+  const notes = str(formData, "notes") || null;
+
+  // ── One-off session (no repeat days ticked) ──
+  const repeatDays = new Set(
+    formData
+      .getAll("repeatDays")
+      .map((v) => Number(v))
+      .filter((n) => Number.isInteger(n) && n >= 0 && n <= 6)
+  );
+  if (repeatDays.size === 0) {
+    const { data, error } = await supabase
+      .from("live_sessions")
+      .insert({
+        class_id: classId,
+        title,
+        starts_at: partsToWatIso(startParts!),
+        ends_at: endParts ? partsToWatIso(endParts) : null,
+        notes,
+        created_by: ctx.userId,
+      })
+      .select("id")
+      .single();
+    if (error) backTo(formData, "error", `Could not schedule: ${error.message}`);
+    await logActivity(supabase, ctx.userId, "live_session.created", "live_session", data.id, { class_id: classId, title });
+    revalidateClassPaths(classId);
+    backTo(formData, "notice", `Live session “${title}” scheduled.`);
+  }
+
+  // ── Repeating sessions: the chosen weekdays, from the start date, for
+  // the chosen number of weeks. Each occurrence is its own session row, so
+  // any single one can still be cancelled on its own. ──
+  const weeksRaw = Number.parseInt(str(formData, "repeatWeeks"), 10);
+  const weeks = Math.min(16, Math.max(1, Number.isNaN(weeksRaw) ? 4 : weeksRaw));
+  const rows: {
+    class_id: string;
+    title: string;
+    starts_at: string;
+    ends_at: string | null;
+    notes: string | null;
+    created_by: string;
+  }[] = [];
+  for (let offset = 0; offset < weeks * 7 && rows.length < 64; offset++) {
+    const day = new Date(Date.UTC(startParts!.y, startParts!.mo - 1, startParts!.d + offset));
+    if (!repeatDays.has(day.getUTCDay())) continue;
+    const start: NaiveParts = {
+      y: day.getUTCFullYear(),
+      mo: day.getUTCMonth() + 1,
+      d: day.getUTCDate(),
+      h: startParts!.h,
+      mi: startParts!.mi,
+    };
+    let endsAt: string | null = null;
+    if (durationMin != null) {
+      const endMs = partsToUtcMs(start) + durationMin * 60000;
+      const e = new Date(endMs);
+      endsAt = partsToWatIso({
+        y: e.getUTCFullYear(),
+        mo: e.getUTCMonth() + 1,
+        d: e.getUTCDate(),
+        h: e.getUTCHours(),
+        mi: e.getUTCMinutes(),
+      });
+    }
+    rows.push({
       class_id: classId,
       title,
-      starts_at: startsAt,
+      starts_at: partsToWatIso(start),
       ends_at: endsAt,
-      notes: str(formData, "notes") || null,
+      notes,
       created_by: ctx.userId,
-    })
-    .select("id")
-    .single();
-  if (error) backTo(formData, "error", `Could not schedule: ${error.message}`);
-  await logActivity(supabase, ctx.userId, "live_session.created", "live_session", data.id, { class_id: classId, title });
+    });
+  }
+  if (rows.length === 0)
+    backTo(formData, "error", "No sessions matched those days. Check the start date and try again.");
 
+  const { error } = await supabase.from("live_sessions").insert(rows);
+  if (error) backTo(formData, "error", `Could not schedule: ${error.message}`);
+  await logActivity(supabase, ctx.userId, "live_session.series_created", "class", classId, {
+    title,
+    count: rows.length,
+    days: [...repeatDays],
+    weeks,
+  });
+
+  const dayList = [1, 2, 3, 4, 5, 6, 0]
+    .filter((d) => repeatDays.has(d))
+    .map((d) => `${WEEKDAY_NAMES[d]}s`)
+    .join(" and ");
   revalidateClassPaths(classId);
-  backTo(formData, "notice", `Live session “${title}” scheduled.`);
+  backTo(
+    formData,
+    "notice",
+    `${rows.length} sessions scheduled — every ${dayList}, for ${weeks} week${weeks === 1 ? "" : "s"}.`
+  );
 }
 
 export async function deleteLiveSessionAction(formData: FormData): Promise<void> {
