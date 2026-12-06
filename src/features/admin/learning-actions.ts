@@ -105,6 +105,34 @@ export async function saveProgrammeAction(formData: FormData): Promise<void> {
   backTo("/admin/programmes", "notice", `Programme “${name}” saved.`);
 }
 
+export async function deleteProgrammeAction(formData: FormData): Promise<void> {
+  const ctx = await requireRole("admin");
+  const id = str(formData, "id");
+  if (!id) return;
+
+  const supabase = await createClient();
+  const { data: programme } = await supabase
+    .from("programs")
+    .select("name")
+    .eq("id", id)
+    .maybeSingle();
+  const { error } = await supabase.from("programs").delete().eq("id", id);
+  if (error)
+    backTo("/admin/programmes", "error", `Could not delete: ${error.message}`);
+  await logActivity(supabase, ctx.userId, "programme.deleted", "program", id, {
+    name: programme?.name ?? null,
+  });
+
+  revalidatePath("/admin/programmes");
+  revalidatePath("/programmes");
+  revalidatePath("/");
+  backTo(
+    "/admin/programmes",
+    "notice",
+    `Programme “${programme?.name ?? "Programme"}” deleted permanently. Its courses were kept — they now have no programme.`
+  );
+}
+
 export async function toggleProgrammeArchivedAction(formData: FormData): Promise<void> {
   const ctx = await requireRole("admin");
   const id = str(formData, "id");

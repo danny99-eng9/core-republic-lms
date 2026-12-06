@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   saveProgrammeAction,
   toggleProgrammeArchivedAction,
+  deleteProgrammeAction,
 } from "@/features/admin/learning-actions";
 
 export const metadata: Metadata = { title: "Programmes" };
@@ -27,9 +28,9 @@ interface ProgrammeRow {
 export default async function AdminProgrammesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string; notice?: string; error?: string }>;
+  searchParams: Promise<{ edit?: string; notice?: string; error?: string; delete?: string }>;
 }) {
-  const { edit, notice, error } = await searchParams;
+  const { edit, notice, error, delete: deleteId } = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase
     .from("programs")
@@ -37,6 +38,15 @@ export default async function AdminProgrammesPage({
     .order("created_at", { ascending: false });
   const rows = (data ?? []) as ProgrammeRow[];
   const editing = edit ? rows.find((r) => r.id === edit) : undefined;
+  const deleting = deleteId ? rows.find((r) => r.id === deleteId) : undefined;
+
+  // How many courses sit under each programme (shown in the delete warning).
+  const { data: courseLinks } = await supabase.from("courses").select("program_id");
+  const courseCountByProgramme = new Map<string, number>();
+  (courseLinks ?? []).forEach((c) => {
+    if (c.program_id)
+      courseCountByProgramme.set(c.program_id, (courseCountByProgramme.get(c.program_id) ?? 0) + 1);
+  });
 
   return (
     <div className="space-y-6">
@@ -49,6 +59,36 @@ export default async function AdminProgrammesPage({
       </div>
 
       <FormNotice notice={notice} error={error} />
+
+      {deleting ? (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="space-y-3 pt-6">
+            <p className="font-semibold text-red-900">
+              Delete “{deleting.name}” permanently?
+            </p>
+            <p className="text-sm text-red-800">
+              This cannot be undone.{" "}
+              {(courseCountByProgramme.get(deleting.id) ?? 0) > 0
+                ? `Its ${courseCountByProgramme.get(deleting.id)} course${
+                    courseCountByProgramme.get(deleting.id) === 1 ? "" : "s"
+                  } will not be deleted — they will simply have no programme and stay in the catalogue.`
+                : "It has no courses under it."}{" "}
+              If you only want to hide it for now, cancel and use Archive instead.
+            </p>
+            <div className="flex gap-2">
+              <form action={deleteProgrammeAction}>
+                <input type="hidden" name="id" value={deleting.id} />
+                <Button type="submit" size="sm" variant="danger">
+                  Yes, delete permanently
+                </Button>
+              </form>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/admin/programmes">Cancel</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>
@@ -141,10 +181,13 @@ export default async function AdminProgrammesPage({
                   <form action={toggleProgrammeArchivedAction}>
                     <input type="hidden" name="id" value={row.id} />
                     <input type="hidden" name="archived" value={String(row.is_archived)} />
-                    <Button type="submit" size="sm" variant={row.is_archived ? "gold" : "danger"}>
+                    <Button type="submit" size="sm" variant={row.is_archived ? "gold" : "outline"}>
                       {row.is_archived ? "Restore" : "Archive"}
                     </Button>
                   </form>
+                  <Button asChild size="sm" variant="danger">
+                    <Link href={`/admin/programmes?delete=${row.id}`}>Delete</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>
