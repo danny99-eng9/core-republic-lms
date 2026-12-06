@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { FormNotice } from "@/components/ui/form-notice";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -12,6 +12,8 @@ import {
   setEnrollmentStatusAction,
   removeEnrollmentAction,
 } from "@/features/admin/learning-actions";
+import { getMeetingUrl, getLiveSessions, getLessonsWithMaterials } from "@/features/learning/queries";
+import { setMeetingLinkAction } from "@/features/learning/actions";
 
 export const metadata: Metadata = { title: "Class Management" };
 export const instant = false;
@@ -138,6 +140,16 @@ export default async function AdminClassDetailPage({
 
   const activeCount = enrollments.filter((e) => e.status === "active").length;
 
+  const [meetingUrl, classLessons, classSessions] = await Promise.all([
+    getMeetingUrl(supabase, id),
+    getLessonsWithMaterials(supabase, id),
+    getLiveSessions(supabase, id),
+  ]);
+  const upcomingSessions = classSessions.filter(
+    // eslint-disable-next-line react-hooks/purity -- server component: request-time “now” is intended
+    (s) => new Date(s.ends_at ?? s.starts_at).getTime() >= Date.now()
+  );
+
   return (
     <div className="space-y-6">
       <div>
@@ -155,6 +167,43 @@ export default async function AdminClassDetailPage({
       </div>
 
       <FormNotice notice={notice} error={error} />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Live class &amp; content</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-ink/70">
+            This class uses <strong>one standing Google Meet link</strong> for every live
+            session. Teachers manage lessons, materials and the session schedule from
+            their own dashboard; as admin you can also set the link here.
+          </p>
+          <form action={setMeetingLinkAction} className="flex flex-wrap items-end gap-3">
+            <input type="hidden" name="classId" value={id} />
+            <input type="hidden" name="back" value={`/admin/classes/${id}`} />
+            <div className="min-w-56 flex-1">
+              <Label htmlFor="meetingUrl">Standing Meet link</Label>
+              <Input
+                id="meetingUrl"
+                name="meetingUrl"
+                type="url"
+                inputMode="url"
+                defaultValue={meetingUrl ?? ""}
+                placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                className="mt-1"
+              />
+            </div>
+            <Button type="submit" variant="gold" size="sm">
+              {meetingUrl ? "Update link" : "Save link"}
+            </Button>
+          </form>
+          <p className="text-xs text-ink/60">
+            {classLessons.length} lesson{classLessons.length === 1 ? "" : "s"} ·{" "}
+            {upcomingSessions.length} upcoming live session{upcomingSessions.length === 1 ? "" : "s"} ·{" "}
+            {meetingUrl ? "Meet link is set" : "No Meet link set yet"}
+          </p>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

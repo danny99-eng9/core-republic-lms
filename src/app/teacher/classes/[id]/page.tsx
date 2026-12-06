@@ -1,25 +1,52 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input, Label, Textarea } from "@/components/ui/input";
+import { FormNotice } from "@/components/ui/form-notice";
+import { MaterialUploadForm } from "@/components/learning/material-upload";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/guards";
+import {
+  getLessonsWithMaterials,
+  getLiveSessions,
+  getMeetingUrl,
+  formatSessionTime,
+  formatBytes,
+} from "@/features/learning/queries";
+import {
+  setMeetingLinkAction,
+  saveLessonAction,
+  deleteLessonAction,
+  moveLessonAction,
+  addLinkMaterialAction,
+  deleteMaterialAction,
+  saveLiveSessionAction,
+  deleteLiveSessionAction,
+} from "@/features/learning/actions";
 
-export const metadata: Metadata = { title: "Class Learners" };
+export const metadata: Metadata = { title: "Manage Class" };
 export const instant = false;
 
 interface RosterRow {
   id: string;
+  student_id: string;
   status: "active" | "completed" | "withdrawn";
   created_at: string;
   profiles: { full_name: string; email: string } | null;
 }
 
+const BACK = (id: string) => `/teacher/classes/${id}`;
+
 export default async function TeacherClassDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ notice?: string; error?: string; editLesson?: string }>;
 }) {
   const { id } = await params;
+  const { notice, error, editLesson } = await searchParams;
   const ctx = await requireRole("teacher");
   const supabase = await createClient();
 
@@ -50,13 +77,36 @@ export default async function TeacherClassDetailPage({
     }
   ).classes;
 
-  const { data } = await supabase
-    .from("enrollments")
-    .select("id, status, created_at, profiles!enrollments_student_id_fkey(full_name, email)")
-    .eq("class_id", id)
-    .order("created_at", { ascending: true });
-  const roster = (data ?? []) as unknown as RosterRow[];
-  const active = roster.filter((r) => r.status === "active");
+  const [meetingUrl, lessons, sessions, rosterRes] = await Promise.all([
+    getMeetingUrl(supabase, id),
+    getLessonsWithMaterials(supabase, id),
+    getLiveSessions(supabase, id),
+    supabase
+      .from("enrollments")
+      .select("id, student_id, status, created_at, profiles!enrollments_student_id_fkey(full_name, email)")
+      .eq("class_id", id)
+      .order("created_at", { ascending: true }),
+  ]);
+  const roster = (rosterRes.data ?? []) as unknown as RosterRow[];
+
+  // Lessons completed per student (for the roster).
+  const progressByStudent = new Map<string, number>();
+  if (lessons.length > 0) {
+    const { data: progress } = await supabase
+      .from("lesson_progress")
+      .select("student_id")
+      .in("lesson_id", lessons.map((l) => l.id));
+    (progress ?? []).forEach((p) => {
+      progressByStudent.set(p.student_id, (progressByStudent.get(p.student_id) ?? 0) + 1);
+    });
+  }
+
+  // eslint-disable-next-line react-hooks/purity -- server component: request-time “now” is intended
+  const now = Date.now();
+  const upcoming = sessions.filter((s) => new Date(s.ends_at ?? s.starts_at).getTime() >= now);
+  const past = sessions.filter((s) => new Date(s.ends_at ?? s.starts_at).getTime() < now).slice(-5).reverse();
+  const editingLesson = editLesson ? lessons.find((l) => l.id === editLesson) : undefined;
+  const back = BACK(id);
 
   return (
     <div className="space-y-6">
@@ -68,9 +118,285 @@ export default async function TeacherClassDetailPage({
         <p className="mt-1 text-sm text-ink/70">
           {klass?.courses?.title ?? "Course"}
           {klass?.academic_sessions?.name ? ` · ${klass.academic_sessions.name}` : ""} ·{" "}
-          {active.length} active learner{active.length === 1 ? "" : "s"}
+          {roster.filter((r) => r.status === "active").length} active learners · {lessons.length} lessons
         </p>
       </div>
+
+      <FormNotice notice={notice} error={error} />
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Live class (Google Meet)</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <div>
+            <p className="text-sm text-ink/70">
+              This class has <strong>one standing Meet link</strong> — every live session uses it.
+              Create it once in Google Meet (“New meeting” → “Create a meeting for later”), paste it
+              here, and your learners will see a Join button for each session you schedule.
+            </p>
+            <form action={setMeetingLinkAction} className="mt-3 flex flex-wrap items-end gap-3">
+              <input type="hidden" name="classId" value={id} />
+              <input type="hidden" name="back" value={back} />
+              <div className="min-w-56 flex-1">
+                <Label htmlFor="meetingUrl">Standing Meet link</Label>
+                <Input
+                  id="meetingUrl"
+                  name="meetingUrl"
+                  type="url"
+                  inputMode="url"
+                  defaultValue={meetingUrl ?? ""}
+                  placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                  className="mt-1"
+                />
+              </div>
+              <Button type="submit" variant="gold" size="sm">
+                {meetingUrl ? "Update link" : "Save link"}
+              </Button>
+              {meetingUrl ? (
+                <Button asChild variant="outline" size="sm">
+                  <a href={meetingUrl} target="_blank" rel="noreferrer">
+                    Open Meet
+                  </a>
+                </Button>
+              ) : null}
+            </form>
+          </div>
+
+          <div className="border-t border-navy-50 pt-4">
+            <h3 className="text-sm font-semibold text-navy-900">Schedule a live session</h3>
+            <form action={saveLiveSessionAction} className="mt-3 grid gap-3 sm:grid-cols-2">
+              <input type="hidden" name="classId" value={id} />
+              <input type="hidden" name="back" value={back} />
+              <div>
+                <Label htmlFor="sessionTitle">Session title</Label>
+                <Input id="sessionTitle" name="title" required placeholder="e.g. Fractions — live practice" className="mt-1" />
+              </div>
+              <div>
+                <Label htmlFor="notes">Notes (optional)</Label>
+                <Input id="notes" name="notes" placeholder="e.g. Bring your workbook" className="mt-1" />
+              </div>
+              <div>
+                <Label htmlFor="startsAt">Starts (Nigerian time)</Label>
+                <Input id="startsAt" name="startsAt" type="datetime-local" required className="mt-1" />
+              </div>
+              <div>
+                <Label htmlFor="endsAt">Ends (optional)</Label>
+                <Input id="endsAt" name="endsAt" type="datetime-local" className="mt-1" />
+              </div>
+              <div>
+                <Button type="submit" variant="gold" size="sm">
+                  Schedule session
+                </Button>
+              </div>
+            </form>
+          </div>
+
+          {upcoming.length > 0 ? (
+            <div className="border-t border-navy-50 pt-4">
+              <h3 className="text-sm font-semibold text-navy-900">Upcoming sessions</h3>
+              <ul className="mt-2 divide-y divide-navy-50">
+                {upcoming.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-center gap-2 py-2.5">
+                    <span className="font-medium text-navy-900">{s.title}</span>
+                    <span className="text-xs text-ink/60">
+                      {formatSessionTime(s.starts_at)}
+                      {s.ends_at ? ` – ${formatSessionTime(s.ends_at)}` : ""}
+                    </span>
+                    {s.notes ? <span className="text-xs text-ink/60">· {s.notes}</span> : null}
+                    <form action={deleteLiveSessionAction} className="ml-auto">
+                      <input type="hidden" name="classId" value={id} />
+                      <input type="hidden" name="sessionId" value={s.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <Button type="submit" size="sm" variant="danger">
+                        Cancel session
+                      </Button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="border-t border-navy-50 pt-4 text-sm text-ink/70">
+              No upcoming sessions scheduled.
+            </p>
+          )}
+          {past.length > 0 ? (
+            <div>
+              <h3 className="text-sm font-semibold text-ink/60">Recent past sessions</h3>
+              <ul className="mt-1 space-y-1">
+                {past.map((s) => (
+                  <li key={s.id} className="text-sm text-ink/60">
+                    {s.title} · {formatSessionTime(s.starts_at)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{editingLesson ? `Edit lesson “${editingLesson.title}”` : "Add a lesson"}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form action={saveLessonAction} className="space-y-4">
+            <input type="hidden" name="classId" value={id} />
+            <input type="hidden" name="back" value={back} />
+            {editingLesson ? <input type="hidden" name="lessonId" value={editingLesson.id} /> : null}
+            <div>
+              <Label htmlFor="lessonTitle">Lesson title</Label>
+              <Input
+                id="lessonTitle"
+                name="title"
+                required
+                defaultValue={editingLesson?.title ?? ""}
+                placeholder="e.g. Lesson 1 — Introduction to Fractions"
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="lessonDescription">Description (optional)</Label>
+              <Textarea
+                id="lessonDescription"
+                name="description"
+                defaultValue={editingLesson?.description ?? ""}
+                className="mt-1"
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button type="submit" variant="gold" size="sm">
+                {editingLesson ? "Save lesson" : "Add lesson"}
+              </Button>
+              {editingLesson ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={back}>Cancel</Link>
+                </Button>
+              ) : null}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {lessons.length === 0 ? (
+        <Card>
+          <CardContent className="py-8 text-center text-sm text-ink/70">
+            No lessons yet. Add the first lesson above, then attach its materials.
+          </CardContent>
+        </Card>
+      ) : (
+        lessons.map((lesson, index) => (
+          <Card key={lesson.id}>
+            <CardHeader>
+              <div className="flex flex-wrap items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <CardTitle>
+                    {index + 1}. {lesson.title}
+                  </CardTitle>
+                  {lesson.description ? (
+                    <p className="mt-1 text-sm text-ink/70">{lesson.description}</p>
+                  ) : null}
+                </div>
+                <div className="flex shrink-0 gap-1.5">
+                  <form action={moveLessonAction}>
+                    <input type="hidden" name="classId" value={id} />
+                    <input type="hidden" name="lessonId" value={lesson.id} />
+                    <input type="hidden" name="direction" value="up" />
+                    <input type="hidden" name="back" value={back} />
+                    <Button type="submit" size="sm" variant="outline" disabled={index === 0} aria-label="Move lesson up">
+                      ↑
+                    </Button>
+                  </form>
+                  <form action={moveLessonAction}>
+                    <input type="hidden" name="classId" value={id} />
+                    <input type="hidden" name="lessonId" value={lesson.id} />
+                    <input type="hidden" name="direction" value="down" />
+                    <input type="hidden" name="back" value={back} />
+                    <Button type="submit" size="sm" variant="outline" disabled={index === lessons.length - 1} aria-label="Move lesson down">
+                      ↓
+                    </Button>
+                  </form>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`${back}?editLesson=${lesson.id}`}>Edit</Link>
+                  </Button>
+                  <form action={deleteLessonAction}>
+                    <input type="hidden" name="classId" value={id} />
+                    <input type="hidden" name="lessonId" value={lesson.id} />
+                    <input type="hidden" name="back" value={back} />
+                    <Button type="submit" size="sm" variant="danger">
+                      Delete
+                    </Button>
+                  </form>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              {lesson.materials.length === 0 ? (
+                <p className="text-sm text-ink/70">No materials yet for this lesson.</p>
+              ) : (
+                <ul className="divide-y divide-navy-50">
+                  {lesson.materials.map((m) => (
+                    <li key={m.id} className="flex flex-wrap items-center gap-2 py-2.5">
+                      <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold text-ink/70">
+                        {m.kind === "file" ? "File" : "Link"}
+                      </span>
+                      <span className="font-medium text-navy-900">{m.title}</span>
+                      {m.kind === "file" && m.size_bytes ? (
+                        <span className="text-xs text-ink/60">{formatBytes(m.size_bytes)}</span>
+                      ) : null}
+                      <span className="ml-auto flex gap-2">
+                        {m.kind === "file" && m.signed_url ? (
+                          <Button asChild size="sm" variant="outline">
+                            <a href={m.signed_url} target="_blank" rel="noreferrer">
+                              Download
+                            </a>
+                          </Button>
+                        ) : null}
+                        {m.kind === "link" && m.url ? (
+                          <Button asChild size="sm" variant="outline">
+                            <a href={m.url} target="_blank" rel="noreferrer">
+                              Open link
+                            </a>
+                          </Button>
+                        ) : null}
+                        <form action={deleteMaterialAction}>
+                          <input type="hidden" name="materialId" value={m.id} />
+                          <input type="hidden" name="back" value={back} />
+                          <Button type="submit" size="sm" variant="danger">
+                            Delete
+                          </Button>
+                        </form>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              <div className="grid gap-5 border-t border-navy-50 pt-4 lg:grid-cols-2">
+                <div>
+                  <h4 className="text-sm font-semibold text-navy-900">Add a link</h4>
+                  <form action={addLinkMaterialAction} className="mt-2 space-y-2">
+                    <input type="hidden" name="lessonId" value={lesson.id} />
+                    <input type="hidden" name="back" value={back} />
+                    <Input name="title" required placeholder="Title — e.g. Watch: Fractions explained" aria-label="Link title" />
+                    <Input name="url" type="url" required placeholder="https://…" aria-label="Link address" />
+                    <Button type="submit" size="sm" variant="outline">
+                      Add link
+                    </Button>
+                  </form>
+                </div>
+                <div>
+                  <h4 className="text-sm font-semibold text-navy-900">Upload a file</h4>
+                  <div className="mt-2">
+                    <MaterialUploadForm classId={id} lessonId={lesson.id} back={back} />
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))
+      )}
 
       <Card>
         <CardHeader>
@@ -78,16 +404,12 @@ export default async function TeacherClassDetailPage({
         </CardHeader>
         <CardContent>
           {roster.length === 0 ? (
-            <p className="py-4 text-sm text-ink/70">
-              No learners have been enrolled in this class yet.
-            </p>
+            <p className="py-4 text-sm text-ink/70">No learners have been enrolled in this class yet.</p>
           ) : (
             <ul className="divide-y divide-navy-50">
               {roster.map((r) => (
                 <li key={r.id} className="flex flex-wrap items-center gap-2 py-3">
-                  <span className="font-medium text-navy-900">
-                    {r.profiles?.full_name || "Unnamed learner"}
-                  </span>
+                  <span className="font-medium text-navy-900">{r.profiles?.full_name || "Unnamed learner"}</span>
                   <span
                     className={
                       r.status === "active"
@@ -99,12 +421,7 @@ export default async function TeacherClassDetailPage({
                   </span>
                   <span className="text-sm text-ink/60">{r.profiles?.email}</span>
                   <span className="ml-auto text-xs text-ink/50">
-                    Enrolled{" "}
-                    {new Date(r.created_at).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
+                    {progressByStudent.get(r.student_id) ?? 0} of {lessons.length} lessons completed
                   </span>
                 </li>
               ))}

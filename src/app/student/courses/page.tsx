@@ -93,6 +93,13 @@ export default async function StudentCoursesPage() {
                     year: "numeric",
                   })}
                 </p>
+                <div>
+                  <Button asChild size="sm" variant="gold">
+                    <Link href={`/student/classes/${row.classes!.id}`}>
+                      Open class — lessons &amp; live sessions
+                    </Link>
+                  </Button>
+                </div>
               </CardContent>
             </Card>
           ))}
