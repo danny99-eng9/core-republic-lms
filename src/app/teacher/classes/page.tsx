@@ -67,7 +67,7 @@ export default async function TeacherClassesPage() {
                   </p>
                 </div>
                 <Button asChild size="sm" variant="gold">
-                  <Link href={`/teacher/classes/${row.classes!.id}`}>View learners</Link>
+                  <Link href={`/teacher/classes/${row.classes!.id}`}>Manage class</Link>
                 </Button>
               </CardContent>
             </Card>

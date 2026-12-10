@@ -304,7 +304,7 @@ export default async function AdminClassesPage({
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <Button asChild size="sm" variant="gold">
-                    <Link href={`/admin/classes/${row.id}`}>Teachers &amp; learners</Link>
+                    <Link href={`/admin/classes/${row.id}`}>Manage class</Link>
                   </Button>
                   <Button asChild size="sm" variant="outline">
                     <Link href={`/admin/classes?edit=${row.id}`}>Edit</Link>
