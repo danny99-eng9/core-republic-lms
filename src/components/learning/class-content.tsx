@@ -19,6 +19,7 @@ import {
   saveLiveSessionAction,
   deleteLiveSessionAction,
 } from "@/features/learning/actions";
+import { materialTypeLabel } from "@/features/learning/material-types";
 
 /**
  * The class content manager — standing Meet link, live-session scheduling,
@@ -340,7 +341,7 @@ export function LessonsSection({
                   {lesson.materials.map((m) => (
                     <li key={m.id} className="flex flex-wrap items-center gap-2 py-2.5">
                       <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold text-ink/70">
-                        {m.kind === "file" ? "File" : "Link"}
+                        {m.kind === "file" ? materialTypeLabel(m.file_name) : "Link"}
                       </span>
                       <span className="font-medium text-navy-900">{m.title}</span>
                       {m.kind === "file" && m.size_bytes ? (

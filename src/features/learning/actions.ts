@@ -1,4 +1,5 @@
 "use server";
+import { isAllowedMaterialFile } from "@/features/learning/material-types";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -228,6 +229,15 @@ export async function addFileMaterialAction(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const classId = await classIdForLesson(supabase, lessonId);
   const ctx = await requireClassManager(classId);
+
+  if (!isAllowedMaterialFile(str(formData, "fileName"))) {
+    await supabase.storage.from("materials").remove([storagePath]);
+    backTo(
+      formData,
+      "error",
+      "That file type is not supported. Please upload PDF, Word, PowerPoint, Excel, text or an image (PNG, JPG)."
+    );
+  }
 
   const { data, error } = await supabase
     .from("materials")
