@@ -102,7 +102,8 @@ export default async function AdminClassesPage({
         <h1 className="text-2xl font-bold text-navy-900">Classes &amp; sessions</h1>
         <p className="mt-1 text-sm text-ink/70">
           A class is a group of learners studying one course in a session.
-          Open a class to assign its teachers and enrol learners.
+          Tap Manage class to add the Meet link, schedule live sessions,
+          upload lessons and materials, assign teachers and enrol learners.
         </p>
       </div>
 
@@ -143,73 +144,49 @@ export default async function AdminClassesPage({
         </Card>
       ) : null}
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Academic sessions</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {sessions.length === 0 ? (
-            <p className="text-sm text-ink/70">
-              No sessions yet — create one below, for example “2026 Term 1”.
-            </p>
-          ) : (
-            <ul className="divide-y divide-navy-50">
-              {sessions.map((s) => (
-                <li key={s.id} className="flex flex-wrap items-center gap-2 py-2.5">
-                  <span className="font-medium text-navy-900">{s.name}</span>
-                  {s.is_current ? (
-                    <span className="rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-semibold text-gold-700">
-                      Current
-                    </span>
-                  ) : null}
-                  <span className="text-xs text-ink/60">
-                    {s.starts_on ? `${formatDate(s.starts_on)} – ${formatDate(s.ends_on)}` : "No dates set"}
-                  </span>
-                  <span className="ml-auto flex gap-2">
-                    {!s.is_current ? (
-                      <form action={setCurrentSessionAction}>
-                        <input type="hidden" name="id" value={s.id} />
-                        <Button type="submit" size="sm" variant="outline">
-                          Make current
-                        </Button>
-                      </form>
-                    ) : null}
-                    <form action={deleteSessionAction}>
-                      <input type="hidden" name="id" value={s.id} />
-                      <Button type="submit" size="sm" variant="danger">
-                        Delete
-                      </Button>
-                    </form>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-          <form action={saveSessionAction} className="grid gap-3 border-t border-navy-50 pt-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
-            <div>
-              <Label htmlFor="sessionName">New session name</Label>
-              <Input id="sessionName" name="name" required placeholder="e.g. 2026 Term 1" className="mt-1" />
-            </div>
-            <div>
-              <Label htmlFor="startsOn">Starts</Label>
-              <Input id="startsOn" name="startsOn" type="date" className="mt-1" />
-            </div>
-            <div>
-              <Label htmlFor="endsOn">Ends</Label>
-              <Input id="endsOn" name="endsOn" type="date" className="mt-1" />
-            </div>
-            <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-sm text-ink">
-                <input type="checkbox" name="isCurrent" className="h-4 w-4 rounded border-navy-200 accent-navy-900" />
-                Current
-              </label>
-              <Button type="submit" variant="gold" size="sm">
-                Add session
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+      {classes.length === 0 ? (
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-ink/70">
+            No classes yet. Create a course first, then add a class for it above.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {classes.map((row) => (
+            <Card key={row.id} className={row.is_archived ? "opacity-60" : undefined}>
+              <CardContent className="flex flex-col gap-3 pt-6 md:flex-row md:items-center md:justify-between">
+                <div className="min-w-0">
+                  <p className="font-semibold text-navy-900">{row.name}</p>
+                  <p className="text-xs text-ink/60">
+                    {row.courses?.title ?? "Course removed"}
+                    {row.academic_sessions?.name ? ` · ${row.academic_sessions.name}` : " · No session"}
+                    {row.capacity != null ? ` · Capacity ${row.capacity}` : ""}
+                    {row.is_archived ? " · Archived" : ""}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Button asChild size="sm" variant="gold">
+                    <Link href={`/admin/classes/${row.id}`}>Manage class</Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/admin/classes?edit=${row.id}`}>Edit</Link>
+                  </Button>
+                  <form action={toggleClassArchivedAction}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <input type="hidden" name="archived" value={String(row.is_archived)} />
+                    <Button type="submit" size="sm" variant={row.is_archived ? "gold" : "outline"}>
+                      {row.is_archived ? "Restore" : "Archive"}
+                    </Button>
+                  </form>
+                  <Button asChild size="sm" variant="danger">
+                    <Link href={`/admin/classes?delete=${row.id}`}>Delete</Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       <Card>
         <CardHeader>
@@ -282,49 +259,74 @@ export default async function AdminClassesPage({
         </CardContent>
       </Card>
 
-      {classes.length === 0 ? (
-        <Card>
-          <CardContent className="py-10 text-center text-sm text-ink/70">
-            No classes yet. Create a course first, then add a class for it above.
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-3">
-          {classes.map((row) => (
-            <Card key={row.id} className={row.is_archived ? "opacity-60" : undefined}>
-              <CardContent className="flex flex-col gap-3 pt-6 md:flex-row md:items-center md:justify-between">
-                <div className="min-w-0">
-                  <p className="font-semibold text-navy-900">{row.name}</p>
-                  <p className="text-xs text-ink/60">
-                    {row.courses?.title ?? "Course removed"}
-                    {row.academic_sessions?.name ? ` · ${row.academic_sessions.name}` : " · No session"}
-                    {row.capacity != null ? ` · Capacity ${row.capacity}` : ""}
-                    {row.is_archived ? " · Archived" : ""}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  <Button asChild size="sm" variant="gold">
-                    <Link href={`/admin/classes/${row.id}`}>Manage class</Link>
-                  </Button>
-                  <Button asChild size="sm" variant="outline">
-                    <Link href={`/admin/classes?edit=${row.id}`}>Edit</Link>
-                  </Button>
-                  <form action={toggleClassArchivedAction}>
-                    <input type="hidden" name="id" value={row.id} />
-                    <input type="hidden" name="archived" value={String(row.is_archived)} />
-                    <Button type="submit" size="sm" variant={row.is_archived ? "gold" : "outline"}>
-                      {row.is_archived ? "Restore" : "Archive"}
-                    </Button>
-                  </form>
-                  <Button asChild size="sm" variant="danger">
-                    <Link href={`/admin/classes?delete=${row.id}`}>Delete</Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+      <Card>
+        <CardHeader>
+          <CardTitle>Academic sessions</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {sessions.length === 0 ? (
+            <p className="text-sm text-ink/70">
+              No sessions yet — create one below, for example “2026 Term 1”.
+            </p>
+          ) : (
+            <ul className="divide-y divide-navy-50">
+              {sessions.map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center gap-2 py-2.5">
+                  <span className="font-medium text-navy-900">{s.name}</span>
+                  {s.is_current ? (
+                    <span className="rounded-full bg-gold-100 px-2.5 py-0.5 text-xs font-semibold text-gold-700">
+                      Current
+                    </span>
+                  ) : null}
+                  <span className="text-xs text-ink/60">
+                    {s.starts_on ? `${formatDate(s.starts_on)} – ${formatDate(s.ends_on)}` : "No dates set"}
+                  </span>
+                  <span className="ml-auto flex gap-2">
+                    {!s.is_current ? (
+                      <form action={setCurrentSessionAction}>
+                        <input type="hidden" name="id" value={s.id} />
+                        <Button type="submit" size="sm" variant="outline">
+                          Make current
+                        </Button>
+                      </form>
+                    ) : null}
+                    <form action={deleteSessionAction}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <Button type="submit" size="sm" variant="danger">
+                        Delete
+                      </Button>
+                    </form>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form action={saveSessionAction} className="grid gap-3 border-t border-navy-50 pt-4 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
+            <div>
+              <Label htmlFor="sessionName">New session name</Label>
+              <Input id="sessionName" name="name" required placeholder="e.g. 2026 Term 1" className="mt-1" />
+            </div>
+            <div>
+              <Label htmlFor="startsOn">Starts</Label>
+              <Input id="startsOn" name="startsOn" type="date" className="mt-1" />
+            </div>
+            <div>
+              <Label htmlFor="endsOn">Ends</Label>
+              <Input id="endsOn" name="endsOn" type="date" className="mt-1" />
+            </div>
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-2 text-sm text-ink">
+                <input type="checkbox" name="isCurrent" className="h-4 w-4 rounded border-navy-200 accent-navy-900" />
+                Current
+              </label>
+              <Button type="submit" variant="gold" size="sm">
+                Add session
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
     </div>
   );
 }
