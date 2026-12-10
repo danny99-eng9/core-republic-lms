@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import {
   saveCourseAction,
   toggleCourseArchivedAction,
+  deleteCourseAction,
 } from "@/features/admin/learning-actions";
 
 export const metadata: Metadata = { title: "Courses" };
@@ -36,9 +37,9 @@ interface ProgrammeOption {
 export default async function AdminCoursesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string; notice?: string; error?: string }>;
+  searchParams: Promise<{ edit?: string; notice?: string; error?: string; delete?: string }>;
 }) {
-  const { edit, notice, error } = await searchParams;
+  const { edit, notice, error, delete: deleteId } = await searchParams;
   const supabase = await createClient();
   const [coursesRes, programmesRes] = await Promise.all([
     supabase
@@ -50,6 +51,37 @@ export default async function AdminCoursesPage({
   const rows = (coursesRes.data ?? []) as unknown as CourseRow[];
   const programmes = (programmesRes.data ?? []) as ProgrammeOption[];
   const editing = edit ? rows.find((r) => r.id === edit) : undefined;
+  const deleting = deleteId ? rows.find((r) => r.id === deleteId) : undefined;
+
+  // Full wipe counts for the delete confirmation — deleting a course
+  // cascades to everything underneath it.
+  let wipe = { classes: 0, learners: 0, lessons: 0, materials: 0, sessions: 0 };
+  if (deleting) {
+    const { data: classRows } = await supabase
+      .from("classes")
+      .select("id")
+      .eq("course_id", deleting.id);
+    const classIds = (classRows ?? []).map((c) => c.id as string);
+    wipe.classes = classIds.length;
+    if (classIds.length > 0) {
+      const [enrollRes, lessonRowsRes, sessionRes] = await Promise.all([
+        supabase.from("enrollments").select("id", { count: "exact", head: true }).in("class_id", classIds),
+        supabase.from("lessons").select("id").in("class_id", classIds),
+        supabase.from("live_sessions").select("id", { count: "exact", head: true }).in("class_id", classIds),
+      ]);
+      wipe.learners = enrollRes.count ?? 0;
+      wipe.sessions = sessionRes.count ?? 0;
+      const lessonIds = (lessonRowsRes.data ?? []).map((l) => l.id as string);
+      wipe.lessons = lessonIds.length;
+      if (lessonIds.length > 0) {
+        const { count } = await supabase
+          .from("materials")
+          .select("id", { count: "exact", head: true })
+          .in("lesson_id", lessonIds);
+        wipe.materials = count ?? 0;
+      }
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -62,6 +94,41 @@ export default async function AdminCoursesPage({
       </div>
 
       <FormNotice notice={notice} error={error} />
+
+      {deleting ? (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="space-y-3 pt-6">
+            <p className="font-semibold text-red-900">
+              Delete “{deleting.title}” permanently?
+            </p>
+            <p className="text-sm text-red-800">
+              Unlike a programme, deleting a course wipes <strong>everything under it</strong>,
+              permanently and with no undo:
+            </p>
+            <ul className="list-inside list-disc text-sm text-red-800">
+              <li>{wipe.classes} class{wipe.classes === 1 ? "" : "es"}</li>
+              <li>{wipe.learners} enrolled learner{wipe.learners === 1 ? "" : "s"} (their enrolment records and progress)</li>
+              <li>{wipe.lessons} lesson{wipe.lessons === 1 ? "" : "s"} with {wipe.materials} material{wipe.materials === 1 ? "" : "s"} (files and links)</li>
+              <li>{wipe.sessions} scheduled live session{wipe.sessions === 1 ? "" : "s"}</li>
+              <li>All teacher assignments for those classes</li>
+            </ul>
+            <p className="text-sm text-red-800">
+              If you only want to hide this course for now, cancel and use Archive instead.
+            </p>
+            <div className="flex gap-2">
+              <form action={deleteCourseAction}>
+                <input type="hidden" name="id" value={deleting.id} />
+                <Button type="submit" size="sm" variant="danger">
+                  Yes, delete everything permanently
+                </Button>
+              </form>
+              <Button asChild size="sm" variant="outline">
+                <Link href="/admin/courses">Cancel</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>
@@ -173,10 +240,13 @@ export default async function AdminCoursesPage({
                   <form action={toggleCourseArchivedAction}>
                     <input type="hidden" name="id" value={row.id} />
                     <input type="hidden" name="archived" value={String(row.is_archived)} />
-                    <Button type="submit" size="sm" variant={row.is_archived ? "gold" : "danger"}>
+                    <Button type="submit" size="sm" variant={row.is_archived ? "gold" : "outline"}>
                       {row.is_archived ? "Restore" : "Archive"}
                     </Button>
                   </form>
+                  <Button asChild size="sm" variant="danger">
+                    <Link href={`/admin/courses?delete=${row.id}`}>Delete</Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

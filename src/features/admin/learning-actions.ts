@@ -209,6 +209,106 @@ export async function toggleCourseArchivedAction(formData: FormData): Promise<vo
   revalidatePath("/");
 }
 
+/**
+ * Best-effort removal of stored material files for a set of classes, so
+ * deleting a course/class does not orphan files in the private bucket.
+ * (The database rows cascade; storage objects do not.)
+ */
+async function removeStoredFilesForClasses(
+  supabase: Client,
+  classIds: string[]
+): Promise<void> {
+  if (classIds.length === 0) return;
+  try {
+    const { data: lessons } = await supabase
+      .from("lessons")
+      .select("id")
+      .in("class_id", classIds);
+    const lessonIds = (lessons ?? []).map((l) => l.id as string);
+    if (lessonIds.length === 0) return;
+    const { data: files } = await supabase
+      .from("materials")
+      .select("storage_path")
+      .in("lesson_id", lessonIds)
+      .eq("kind", "file");
+    const paths = (files ?? [])
+      .map((f) => f.storage_path as string | null)
+      .filter(Boolean) as string[];
+    if (paths.length > 0) await supabase.storage.from("materials").remove(paths);
+  } catch {
+    // File cleanup must never block the deletion the admin confirmed.
+  }
+}
+
+export async function deleteCourseAction(formData: FormData): Promise<void> {
+  const ctx = await requireRole("admin");
+  const id = str(formData, "id");
+  if (!id) return;
+
+  const supabase = await createClient();
+  const { data: course } = await supabase
+    .from("courses")
+    .select("title")
+    .eq("id", id)
+    .maybeSingle();
+  const { data: classes } = await supabase
+    .from("classes")
+    .select("id")
+    .eq("course_id", id);
+  await removeStoredFilesForClasses(
+    supabase,
+    (classes ?? []).map((c) => c.id as string)
+  );
+
+  // The delete cascades: classes, enrolments, teacher assignments, lessons,
+  // materials, live sessions and student progress under this course go too.
+  const { error } = await supabase.from("courses").delete().eq("id", id);
+  if (error) backTo("/admin/courses", "error", `Could not delete: ${error.message}`);
+  await logActivity(supabase, ctx.userId, "course.deleted", "course", id, {
+    title: course?.title ?? null,
+    classes_deleted: (classes ?? []).length,
+  });
+
+  revalidatePath("/admin/courses");
+  revalidatePath("/admin/classes");
+  revalidatePath("/courses");
+  revalidatePath("/");
+  backTo(
+    "/admin/courses",
+    "notice",
+    `Course “${course?.title ?? "Course"}” and everything under it deleted permanently.`
+  );
+}
+
+export async function deleteClassAction(formData: FormData): Promise<void> {
+  const ctx = await requireRole("admin");
+  const id = str(formData, "id");
+  if (!id) return;
+
+  const supabase = await createClient();
+  const { data: klass } = await supabase
+    .from("classes")
+    .select("name")
+    .eq("id", id)
+    .maybeSingle();
+  await removeStoredFilesForClasses(supabase, [id]);
+
+  // The delete cascades: enrolments, teacher assignments, lessons,
+  // materials, live sessions and student progress in this class go too.
+  const { error } = await supabase.from("classes").delete().eq("id", id);
+  if (error) backTo("/admin/classes", "error", `Could not delete: ${error.message}`);
+  await logActivity(supabase, ctx.userId, "class.deleted", "class", id, {
+    name: klass?.name ?? null,
+  });
+
+  revalidatePath("/admin/classes");
+  backTo(
+    "/admin/classes",
+    "notice",
+    `Class “${klass?.name ?? "Class"}” and everything in it deleted permanently.`
+  );
+}
+
 // ─── Academic sessions ──────────────────────────────────────────────────────
 
 export async function saveSessionAction(formData: FormData): Promise<void> {
