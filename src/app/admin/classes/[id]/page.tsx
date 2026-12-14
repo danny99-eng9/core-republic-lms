@@ -19,6 +19,8 @@ import {
   AssignmentsSection,
 } from "@/components/learning/class-content";
 import { getAssignments } from "@/features/assessment/queries";
+import { getClassAnnouncements } from "@/features/notifications/queries";
+import { ClassAnnouncementsSection } from "@/components/notifications/announcements-section";
 
 export const metadata: Metadata = { title: "Class Management" };
 export const instant = false;
@@ -150,13 +152,19 @@ export default async function AdminClassDetailPage({
 
   const activeCount = enrollments.filter((e) => e.status === "active").length;
 
-  const [meetingUrl, classLessons, classSessions, classAssignments] =
-    await Promise.all([
-      getMeetingUrl(supabase, id),
-      getLessonsWithMaterials(supabase, id),
-      getLiveSessions(supabase, id),
-      getAssignments(supabase, id),
-    ]);
+  const [
+    meetingUrl,
+    classLessons,
+    classSessions,
+    classAssignments,
+    classAnnouncements,
+  ] = await Promise.all([
+    getMeetingUrl(supabase, id),
+    getLessonsWithMaterials(supabase, id),
+    getLiveSessions(supabase, id),
+    getAssignments(supabase, id),
+    getClassAnnouncements(supabase, id),
+  ]);
 
   return (
     <div className="space-y-6">
@@ -195,6 +203,12 @@ export default async function AdminClassDetailPage({
         back={`/admin/classes/${id}`}
         assignments={classAssignments}
         editingAssignmentId={editAssignment}
+      />
+
+      <ClassAnnouncementsSection
+        classId={id}
+        back={`/admin/classes/${id}`}
+        announcements={classAnnouncements}
       />
 
       <Card>

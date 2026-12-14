@@ -190,7 +190,14 @@ export function LiveClassSection({
                     {s.ends_at ? ` – ${formatSessionTime(s.ends_at)}` : ""}
                   </span>
                   {s.notes ? <span className="text-xs text-ink/60">· {s.notes}</span> : null}
-                  <form action={deleteLiveSessionAction} className="ml-auto">
+                  <span className="ml-auto flex gap-1.5">
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`${back}/sessions/${s.id}/attendance`}>
+                        Attendance
+                      </Link>
+                    </Button>
+                  </span>
+                  <form action={deleteLiveSessionAction}>
                     <input type="hidden" name="classId" value={classId} />
                     <input type="hidden" name="sessionId" value={s.id} />
                     <input type="hidden" name="back" value={back} />
@@ -212,8 +219,18 @@ export function LiveClassSection({
             <h3 className="text-sm font-semibold text-ink/60">Recent past sessions</h3>
             <ul className="mt-1 space-y-1">
               {past.map((s) => (
-                <li key={s.id} className="text-sm text-ink/60">
-                  {s.title} · {formatSessionTime(s.starts_at)}
+                <li
+                  key={s.id}
+                  className="flex flex-wrap items-center gap-2 py-1 text-sm text-ink/60"
+                >
+                  <span>
+                    {s.title} · {formatSessionTime(s.starts_at)}
+                  </span>
+                  <Button asChild size="sm" variant="outline" className="ml-auto">
+                    <Link href={`${back}/sessions/${s.id}/attendance`}>
+                      Attendance
+                    </Link>
+                  </Button>
                 </li>
               ))}
             </ul>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/guards";
 import type { ApprovalStatus } from "@/lib/auth/session";
+import { sendEmail } from "@/lib/email";
 
 const DECISIONS: ApprovalStatus[] = ["approved", "rejected", "suspended", "pending"];
 
@@ -46,6 +47,25 @@ export async function decideApprovalAction(formData: FormData): Promise<void> {
     entity_id: requestId,
     metadata: { user_id: request.user_id, previous_status: request.status },
   });
+
+  const { data: person } = await supabase
+    .from("profiles")
+    .select("full_name, email")
+    .eq("id", request.user_id)
+    .maybeSingle();
+  if (person?.email && decision !== "pending") {
+    await sendEmail({
+      to: person.email as string,
+      subject:
+        decision === "approved"
+          ? "CORE REPUBLIC: your account is approved"
+          : "CORE REPUBLIC: registration decision",
+      text:
+        decision === "approved"
+          ? `Hello ${person.full_name || "there"},\n\nYour CORE REPUBLIC account is approved. Sign in to open your learning dashboard: https://core-republic-lms.vercel.app/login`
+          : `Hello ${person.full_name || "there"},\n\nThere is an update on your CORE REPUBLIC registration. Please contact CORE REPUBLIC on 08104340258 for details.`,
+    });
+  }
 
   revalidatePath("/admin/approvals");
   revalidatePath("/admin");

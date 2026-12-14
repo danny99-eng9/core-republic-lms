@@ -16,6 +16,11 @@ import { isRecordingLink, materialTypeLabel } from "@/features/learning/material
 import { FormNotice } from "@/components/ui/form-notice";
 import { getStudentAssignments } from "@/features/assessment/queries";
 import { StudentAssignmentsSection } from "@/components/assessment/student-assignments";
+import {
+  getStudentAnnouncements,
+  getStudentAttendanceSummary,
+} from "@/features/notifications/queries";
+import { StudentAnnouncementsList } from "@/components/notifications/announcements-section";
 
 export const metadata: Metadata = { title: "My Class" };
 export const instant = false;
@@ -63,8 +68,15 @@ export default async function StudentClassPage({
     }
   ).classes;
 
-  const [meetingUrl, lessons, sessions, progressRes, assignmentItems] =
-    await Promise.all([
+  const [
+    meetingUrl,
+    lessons,
+    sessions,
+    progressRes,
+    assignmentItems,
+    announcements,
+    attendance,
+  ] = await Promise.all([
       getMeetingUrl(supabase, id),
       getLessonsWithMaterials(supabase, id),
       getLiveSessions(supabase, id),
@@ -73,6 +85,8 @@ export default async function StudentClassPage({
         .select("lesson_id")
         .eq("student_id", ctx.userId),
       getStudentAssignments(supabase, id, ctx.userId),
+      getStudentAnnouncements(supabase, id),
+      getStudentAttendanceSummary(supabase, id, ctx.userId),
     ]);
   const completed = new Set((progressRes.data ?? []).map((p) => p.lesson_id as string));
   const doneCount = lessons.filter((l) => completed.has(l.id)).length;
@@ -107,9 +121,18 @@ export default async function StudentClassPage({
             </div>
           </div>
         ) : null}
+        {attendance.marked > 0 ? (
+          <p className="mt-3 text-xs font-medium text-ink/70">
+            Attendance: present or late at {attendance.present + attendance.late}{" "}
+            of {attendance.marked} marked session
+            {attendance.marked === 1 ? "" : "s"} ({attendance.percent}%)
+          </p>
+        ) : null}
       </div>
 
       <FormNotice notice={notice} error={error} />
+
+      <StudentAnnouncementsList announcements={announcements} />
 
       <Card>
         <CardHeader>

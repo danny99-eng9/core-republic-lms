@@ -8,6 +8,8 @@ import {
   AssignmentsSection,
 } from "@/components/learning/class-content";
 import { getAssignments } from "@/features/assessment/queries";
+import { getClassAnnouncements } from "@/features/notifications/queries";
+import { ClassAnnouncementsSection } from "@/components/notifications/announcements-section";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/guards";
 import {
@@ -71,7 +73,7 @@ export default async function TeacherClassDetailPage({
     }
   ).classes;
 
-  const [meetingUrl, lessons, sessions, rosterRes, classAssignments] =
+  const [meetingUrl, lessons, sessions, rosterRes, classAssignments, classAnnouncements] =
     await Promise.all([
     getMeetingUrl(supabase, id),
     getLessonsWithMaterials(supabase, id),
@@ -82,6 +84,7 @@ export default async function TeacherClassDetailPage({
       .eq("class_id", id)
         .order("created_at", { ascending: true }),
       getAssignments(supabase, id),
+      getClassAnnouncements(supabase, id),
     ]);
   const roster = (rosterRes.data ?? []) as unknown as RosterRow[];
 
@@ -124,6 +127,12 @@ export default async function TeacherClassDetailPage({
         back={back}
         assignments={classAssignments}
         editingAssignmentId={editAssignment}
+      />
+
+      <ClassAnnouncementsSection
+        classId={id}
+        back={back}
+        announcements={classAnnouncements}
       />
 
       <Card>

@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireApproved } from "@/lib/auth/guards";
 import { hasRole, type UserContext } from "@/lib/auth/session";
 import { isAllowedMaterialFile } from "@/features/learning/material-types";
+import { sendEmail } from "@/lib/email";
 
 /**
  * Phase 4 — Assessment.
@@ -294,12 +295,14 @@ export async function gradeSubmissionAction(formData: FormData): Promise<void> {
   const supabase = await createClient();
   const { data: submission } = await supabase
     .from("submissions")
-    .select("id, assignment_id, assignments(max_marks, class_id)")
+    .select(
+      "id, assignment_id, student_id, assignments(title, max_marks, class_id), profiles!submissions_student_id_fkey(email)"
+    )
     .eq("id", submissionId)
     .maybeSingle();
   const assignment = (
     submission as unknown as {
-      assignments: { max_marks: number; class_id: string } | null;
+      assignments: { title: string; max_marks: number; class_id: string } | null;
     } | null
   )?.assignments;
   if (!submission || !assignment || assignment.class_id !== classId)
@@ -323,6 +326,21 @@ export async function gradeSubmissionAction(formData: FormData): Promise<void> {
   );
   if (error) backTo(formData, "error", `Could not save the grade: ${error.message}`);
   await logActivity(supabase, ctx.userId, "submission.graded", "submission", submissionId, { marks });
+
+  const studentEmail = (
+    submission as unknown as { profiles: { email: string } | null } | null
+  )?.profiles?.email;
+  if (studentEmail) {
+    const feedback = str(formData, "feedback");
+    await sendEmail({
+      to: studentEmail,
+      subject: `CORE REPUBLIC: “${assignment.title}” graded`,
+      text:
+        `Your assignment “${assignment.title}” has been graded: ${marks} / ${assignment.max_marks}.` +
+        (feedback ? `\n\nTeacher feedback: ${feedback}` : "") +
+        `\n\nSign in to see your result: https://core-republic-lms.vercel.app/student/classes/${classId}`,
+    });
+  }
 
   revalidateClassPaths(classId);
   revalidatePath(back(formData));

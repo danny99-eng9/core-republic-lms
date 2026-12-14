@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LOGO_PATH } from "@/lib/brand";
 import { SignOutButton } from "@/features/auth/sign-out-button";
+import { Bell } from "lucide-react";
 
 export interface DashboardNavItem {
   href: string;
@@ -13,12 +14,16 @@ export function DashboardShell({
   nav,
   userName,
   userEmail,
+  notificationsHref,
+  unreadCount = 0,
   children,
 }: {
   area: string;
   nav: DashboardNavItem[];
   userName: string;
   userEmail: string;
+  notificationsHref?: string;
+  unreadCount?: number;
   children: React.ReactNode;
 }) {
   return (
@@ -64,7 +69,27 @@ export function DashboardShell({
             </p>
             <p className="truncate text-xs text-ink/60">{userEmail}</p>
           </div>
-          <SignOutButton />
+          <div className="flex shrink-0 items-center gap-2">
+            {notificationsHref ? (
+              <Link
+                href={notificationsHref}
+                aria-label={
+                  unreadCount > 0
+                    ? `Notifications, ${unreadCount} unread`
+                    : "Notifications"
+                }
+                className="relative rounded-lg border border-navy-100 bg-white p-2 text-navy-900 hover:bg-mist"
+              >
+                <Bell className="h-5 w-5" aria-hidden />
+                {unreadCount > 0 ? (
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1 text-[11px] font-bold text-navy-950">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                ) : null}
+              </Link>
+            ) : null}
+            <SignOutButton />
+          </div>
         </div>
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
           {children}

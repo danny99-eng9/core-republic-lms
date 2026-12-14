@@ -1,5 +1,7 @@
 import { requireRole } from "@/lib/auth/guards";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
+import { createClient } from "@/lib/supabase/server";
+import { getUnreadCount } from "@/features/notifications/queries";
 
 export default async function StudentLayout({
   children,
@@ -7,6 +9,8 @@ export default async function StudentLayout({
   children: React.ReactNode;
 }) {
   const ctx = await requireRole("learner");
+  const supabase = await createClient();
+  const unreadCount = await getUnreadCount(supabase, ctx.userId);
   return (
     <DashboardShell
       area="Student Dashboard"
@@ -17,6 +21,8 @@ export default async function StudentLayout({
       ]}
       userName={ctx.fullName}
       userEmail={ctx.email}
+      notificationsHref="/student/notifications"
+      unreadCount={unreadCount}
     >
       {children}
     </DashboardShell>
