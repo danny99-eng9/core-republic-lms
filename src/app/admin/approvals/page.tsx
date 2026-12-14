@@ -127,7 +127,7 @@ export default async function AdminApprovalsPage({
                       ? ` · Interests: ${row.profiles.learning_interests}`
                       : ""}
                   </p>
-                  <p className="mt-1 text-xs text-ink/50">
+                  <p className="mt-1 text-xs text-ink/60">
                     Registered{" "}
                     {new Date(row.created_at).toLocaleDateString("en-GB", {
                       day: "numeric",

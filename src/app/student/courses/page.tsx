@@ -85,7 +85,7 @@ export default async function StudentCoursesPage() {
                     ? ` · ${row.classes!.academic_sessions.name}`
                     : ""}
                 </p>
-                <p className="text-xs text-ink/50">
+                <p className="text-xs text-ink/60">
                   Enrolled{" "}
                   {new Date(row.created_at).toLocaleDateString("en-GB", {
                     day: "numeric",

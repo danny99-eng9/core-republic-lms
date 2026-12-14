@@ -108,7 +108,7 @@ export default async function AdminUsersPage({
                   <div className="min-w-0">
                     <p className="font-semibold text-navy-900">
                       {p.full_name || "Unnamed user"}
-                      {isSelf ? <span className="text-ink/50"> (you)</span> : null}
+                      {isSelf ? <span className="text-ink/60"> (you)</span> : null}
                     </p>
                     <p className="text-sm text-ink/70">
                       {p.email}

@@ -176,7 +176,7 @@ export default async function StudentClassPage({
                         </Button>
                       </span>
                     ) : (
-                      <span className="ml-auto text-xs text-ink/50">Meet link coming soon</span>
+                      <span className="ml-auto text-xs text-ink/60">Meet link coming soon</span>
                     )}
                   </li>
                 ))}
@@ -248,7 +248,7 @@ export default async function StudentClassPage({
                                 </a>
                               </Button>
                             ) : (
-                              <span className="text-xs text-ink/50">File unavailable</span>
+                              <span className="text-xs text-ink/60">File unavailable</span>
                             )
                           ) : m.url ? (
                             <Button asChild size="sm" variant="gold">

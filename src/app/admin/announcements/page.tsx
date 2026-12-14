@@ -149,7 +149,7 @@ export default async function AdminAnnouncementsPage({
                       <p className="mt-0.5 whitespace-pre-wrap text-sm text-ink/80">
                         {a.body}
                       </p>
-                      <p className="mt-1 text-xs text-ink/50">
+                      <p className="mt-1 text-xs text-ink/60">
                         {a.author_name} · {formatSessionTime(a.created_at)}
                       </p>
                     </div>

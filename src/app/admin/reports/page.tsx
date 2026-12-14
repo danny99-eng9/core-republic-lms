@@ -78,7 +78,7 @@ export default async function AdminReportsPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[44rem] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-navy-100 text-xs uppercase tracking-wide text-ink/50">
+                  <tr className="border-b border-navy-100 text-xs uppercase tracking-wide text-ink/60">
                     <th className="py-2 pr-3 font-semibold">Class</th>
                     <th className="py-2 pr-3 font-semibold">Learners</th>
                     <th className="py-2 pr-3 font-semibold">Lessons</th>
@@ -116,7 +116,7 @@ export default async function AdminReportsPage() {
               </table>
             </div>
           )}
-          <p className="mt-3 text-xs text-ink/50">
+          <p className="mt-3 text-xs text-ink/60">
             Submitted % is submissions received out of assignments × learners.
             Attendance % counts present and late out of marked sessions.
           </p>

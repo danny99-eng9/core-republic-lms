@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CORE REPUBLIC — Learning Platform
 
-## Getting Started
+A production Learning Management System for **CORE REPUBLIC**, an educational
+consulting and capacity development organisation. Public website, registration
+with an approval workflow, and role-based dashboards for administrators,
+teachers and learners: programmes, courses, classes, live sessions (standing
+Google Meet link per class), lessons and materials, assignments, submissions,
+grading, announcements, notifications, attendance and reporting.
 
-First, run the development server:
+**Live:** https://core-republic-lms.vercel.app
+
+## Stack
+
+- **Next.js** (App Router) + TypeScript (strict) + Tailwind CSS
+- **Supabase** — PostgreSQL, Auth, private Storage buckets, Row Level Security
+- **GitHub** — version control (`main` = production)
+- **Vercel** — hosting; every push to `main` deploys automatically
+
+## How it is secured
+
+- Authorization is enforced in three layers: route guards, server-side role
+  checks in every action, and **Row Level Security on all 23 tables** — the
+  database is the real boundary.
+- Public registrations always start as **learner + pending approval**. Roles
+  are granted only by an administrator. The first administrator is
+  provisioned out-of-band (see the provisioning guide); there is no
+  "first user becomes admin" path.
+- Lesson materials and assignment submissions live in **private storage
+  buckets**, served through short-lived signed URLs after an authorization
+  check. Grades are stored separately from submissions so learners can never
+  alter them.
+- Notifications are written by database triggers only; there is no client
+  insert path.
+- Security headers (CSP, frame denial, nosniff, referrer and permissions
+  policies, HSTS) are set in `next.config.ts`.
+
+## Database migrations
+
+Run in order in the Supabase SQL Editor. Application code degrades to empty
+states until its migration has run, so deploys never break ahead of the
+database.
+
+| Migration | Phase | Contents |
+|---|---|---|
+| `0001_foundation.sql` | 1 | Profiles, roles, approvals, programmes/courses/classes, enrolments, RLS helpers |
+| `0002_learning_delivery.sql` | 3 | Lessons, materials, live sessions, progress, private `materials` bucket |
+| `0003_assessment.sql` | 4 | Assignments, submissions, grades, private `submissions` bucket |
+| `0004_communication.sql` | 5 | Announcements, notifications (+ triggers), attendance |
+
+## Build phases
+
+1. **Foundation** — public website, auth, registration + approval, RBAC ✅
+2. **Core learning** — programmes, courses, classes, enrolment, teachers ✅
+3. **Learning delivery** — lessons, materials, live sessions, progress ✅
+4. **Assessment** — assignments, submissions, grading, feedback ✅
+5. **Communication** — notifications, announcements, attendance, reporting ✅
+   (email layer built; dormant until Resend is configured — see below)
+6. **Hardening & release** — security audit, tests, accessibility,
+   documentation ✅
+
+## Local development
 
 ```bash
+npm install
+cp .env.example .env.local   # fill in the Supabase URL + publishable key
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Environment variables are documented in `.env.example`. Only `NEXT_PUBLIC_*`
+values reach the browser. The Supabase service-role key is never deployed in
+the web app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Testing
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test        # Vitest unit tests (tests/unit)
+npm run smoke   # live smoke test against production
+```
 
-## Learn More
+The smoke test (`scripts/smoke-test.mjs`) verifies public pages, dashboard
+login guards, security headers, and that private tables and storage buckets
+stay invisible to the public API key. Point it elsewhere with
+`SITE_URL=http://localhost:3000 npm run smoke`.
 
-To learn more about Next.js, take a look at the following resources:
+## Email (Resend) — optional, currently dormant
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Grade alerts, approval decisions and announcements can also send email via
+[Resend](https://resend.com) (free plan: 3,000 emails/month, 100/day). To
+enable: verify a domain you own in Resend, then set `RESEND_API_KEY` and
+`EMAIL_FROM` (e.g. `CORE REPUBLIC <no-reply@yourdomain>`) in Vercel. Until
+then every send is a silent no-op and in-app notifications carry the load.
+Scheduled reminders (morning class/assignment-due emails) are the planned
+next step once email is live.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Brand
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Navy `#071D40`, gold `#D7A12B`, white `#FFFFFF`, light grey `#F2F4F7`, dark
+text `#172033`. The supplied CORE REPUBLIC logo is used unmodified
+(`public/brand/`). Contact: 08104340258.

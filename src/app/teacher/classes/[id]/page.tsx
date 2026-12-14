@@ -157,7 +157,7 @@ export default async function TeacherClassDetailPage({
                     {r.status}
                   </span>
                   <span className="text-sm text-ink/60">{r.profiles?.email}</span>
-                  <span className="ml-auto text-xs text-ink/50">
+                  <span className="ml-auto text-xs text-ink/60">
                     {progressByStudent.get(r.student_id) ?? 0} of {lessons.length} lessons completed
                   </span>
                 </li>

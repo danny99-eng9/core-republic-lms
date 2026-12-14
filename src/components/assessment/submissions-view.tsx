@@ -142,7 +142,7 @@ export function SubmissionsView({
                       </a>
                     </Button>
                   ) : (
-                    <span className="text-xs text-ink/50">File unavailable</span>
+                    <span className="text-xs text-ink/60">File unavailable</span>
                   )}
                 </div>
               ) : null}

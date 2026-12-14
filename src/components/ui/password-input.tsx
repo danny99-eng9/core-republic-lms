@@ -27,7 +27,7 @@ export function PasswordInput({
         onClick={() => setVisible((v) => !v)}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink/50 transition hover:text-navy-900"
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-ink/60 transition hover:text-navy-900"
       >
         {visible ? (
           <EyeOff className="h-5 w-5" aria-hidden />
