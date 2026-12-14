@@ -55,7 +55,15 @@ export default async function AdminCoursesPage({
 
   // Full wipe counts for the delete confirmation — deleting a course
   // cascades to everything underneath it.
-  let wipe = { classes: 0, learners: 0, lessons: 0, materials: 0, sessions: 0 };
+  let wipe = {
+    classes: 0,
+    learners: 0,
+    lessons: 0,
+    materials: 0,
+    sessions: 0,
+    assignments: 0,
+    submissions: 0,
+  };
   if (deleting) {
     const { data: classRows } = await supabase
       .from("classes")
@@ -64,11 +72,13 @@ export default async function AdminCoursesPage({
     const classIds = (classRows ?? []).map((c) => c.id as string);
     wipe.classes = classIds.length;
     if (classIds.length > 0) {
-      const [enrollRes, lessonRowsRes, sessionRes] = await Promise.all([
-        supabase.from("enrollments").select("id", { count: "exact", head: true }).in("class_id", classIds),
-        supabase.from("lessons").select("id").in("class_id", classIds),
-        supabase.from("live_sessions").select("id", { count: "exact", head: true }).in("class_id", classIds),
-      ]);
+      const [enrollRes, lessonRowsRes, sessionRes, assignmentRowsRes] =
+        await Promise.all([
+          supabase.from("enrollments").select("id", { count: "exact", head: true }).in("class_id", classIds),
+          supabase.from("lessons").select("id").in("class_id", classIds),
+          supabase.from("live_sessions").select("id", { count: "exact", head: true }).in("class_id", classIds),
+          supabase.from("assignments").select("id").in("class_id", classIds),
+        ]);
       wipe.learners = enrollRes.count ?? 0;
       wipe.sessions = sessionRes.count ?? 0;
       const lessonIds = (lessonRowsRes.data ?? []).map((l) => l.id as string);
@@ -79,6 +89,17 @@ export default async function AdminCoursesPage({
           .select("id", { count: "exact", head: true })
           .in("lesson_id", lessonIds);
         wipe.materials = count ?? 0;
+      }
+      const assignmentIds = (assignmentRowsRes.data ?? []).map(
+        (a) => a.id as string
+      );
+      wipe.assignments = assignmentIds.length;
+      if (assignmentIds.length > 0) {
+        const { count } = await supabase
+          .from("submissions")
+          .select("id", { count: "exact", head: true })
+          .in("assignment_id", assignmentIds);
+        wipe.submissions = count ?? 0;
       }
     }
   }
@@ -110,6 +131,7 @@ export default async function AdminCoursesPage({
               <li>{wipe.learners} enrolled learner{wipe.learners === 1 ? "" : "s"} (their enrolment records and progress)</li>
               <li>{wipe.lessons} lesson{wipe.lessons === 1 ? "" : "s"} with {wipe.materials} material{wipe.materials === 1 ? "" : "s"} (files and links)</li>
               <li>{wipe.sessions} scheduled live session{wipe.sessions === 1 ? "" : "s"}</li>
+              <li>{wipe.assignments} assignment{wipe.assignments === 1 ? "" : "s"} with {wipe.submissions} submission{wipe.submissions === 1 ? "" : "s"} and their grades</li>
               <li>All teacher assignments for those classes</li>
             </ul>
             <p className="text-sm text-red-800">

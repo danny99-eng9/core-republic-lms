@@ -74,14 +74,24 @@ export default async function AdminClassesPage({
 
   // Full wipe counts for the delete confirmation — deleting a class
   // cascades to everything inside it.
-  let wipe = { learners: 0, teachers: 0, lessons: 0, materials: 0, sessions: 0 };
+  let wipe = {
+    learners: 0,
+    teachers: 0,
+    lessons: 0,
+    materials: 0,
+    sessions: 0,
+    assignments: 0,
+    submissions: 0,
+  };
   if (deleting) {
-    const [enrollRes, teacherRes, lessonRowsRes, sessionRes] = await Promise.all([
-      supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("class_id", deleting.id),
-      supabase.from("class_teachers").select("class_id", { count: "exact", head: true }).eq("class_id", deleting.id),
-      supabase.from("lessons").select("id").eq("class_id", deleting.id),
-      supabase.from("live_sessions").select("id", { count: "exact", head: true }).eq("class_id", deleting.id),
-    ]);
+    const [enrollRes, teacherRes, lessonRowsRes, sessionRes, assignmentRowsRes] =
+      await Promise.all([
+        supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("class_id", deleting.id),
+        supabase.from("class_teachers").select("class_id", { count: "exact", head: true }).eq("class_id", deleting.id),
+        supabase.from("lessons").select("id").eq("class_id", deleting.id),
+        supabase.from("live_sessions").select("id", { count: "exact", head: true }).eq("class_id", deleting.id),
+        supabase.from("assignments").select("id").eq("class_id", deleting.id),
+      ]);
     wipe.learners = enrollRes.count ?? 0;
     wipe.teachers = teacherRes.count ?? 0;
     wipe.sessions = sessionRes.count ?? 0;
@@ -94,6 +104,17 @@ export default async function AdminClassesPage({
         .in("lesson_id", lessonIds);
       wipe.materials = count ?? 0;
     }
+    const assignmentIds = (assignmentRowsRes.data ?? []).map(
+      (a) => a.id as string
+    );
+    wipe.assignments = assignmentIds.length;
+    if (assignmentIds.length > 0) {
+      const { count } = await supabase
+        .from("submissions")
+        .select("id", { count: "exact", head: true })
+        .in("assignment_id", assignmentIds);
+      wipe.submissions = count ?? 0;
+    }
   }
 
   return (
@@ -103,7 +124,8 @@ export default async function AdminClassesPage({
         <p className="mt-1 text-sm text-ink/70">
           A class is a group of learners studying one course in a session.
           Tap Manage class to add the Meet link, schedule live sessions,
-          upload lessons and materials, assign teachers and enrol learners.
+          upload lessons and materials, set and grade assignments, assign
+          teachers and enrol learners.
         </p>
       </div>
 
@@ -124,6 +146,7 @@ export default async function AdminClassesPage({
               <li>{wipe.teachers} teacher assignment{wipe.teachers === 1 ? "" : "s"}</li>
               <li>{wipe.lessons} lesson{wipe.lessons === 1 ? "" : "s"} with {wipe.materials} material{wipe.materials === 1 ? "" : "s"} (files and links)</li>
               <li>{wipe.sessions} scheduled live session{wipe.sessions === 1 ? "" : "s"}</li>
+              <li>{wipe.assignments} assignment{wipe.assignments === 1 ? "" : "s"} with {wipe.submissions} submission{wipe.submissions === 1 ? "" : "s"} and their grades</li>
             </ul>
             <p className="text-sm text-red-800">
               The course itself stays. If you only want to hide this class for now,

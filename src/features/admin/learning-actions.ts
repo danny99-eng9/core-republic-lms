@@ -225,16 +225,36 @@ async function removeStoredFilesForClasses(
       .select("id")
       .in("class_id", classIds);
     const lessonIds = (lessons ?? []).map((l) => l.id as string);
-    if (lessonIds.length === 0) return;
-    const { data: files } = await supabase
-      .from("materials")
-      .select("storage_path")
-      .in("lesson_id", lessonIds)
-      .eq("kind", "file");
-    const paths = (files ?? [])
-      .map((f) => f.storage_path as string | null)
-      .filter(Boolean) as string[];
-    if (paths.length > 0) await supabase.storage.from("materials").remove(paths);
+    if (lessonIds.length > 0) {
+      const { data: files } = await supabase
+        .from("materials")
+        .select("storage_path")
+        .in("lesson_id", lessonIds)
+        .eq("kind", "file");
+      const paths = (files ?? [])
+        .map((f) => f.storage_path as string | null)
+        .filter(Boolean) as string[];
+      if (paths.length > 0)
+        await supabase.storage.from("materials").remove(paths);
+    }
+    // Phase 4: uploaded assignment submissions live in their own bucket.
+    const { data: assignments } = await supabase
+      .from("assignments")
+      .select("id")
+      .in("class_id", classIds);
+    const assignmentIds = (assignments ?? []).map((a) => a.id as string);
+    if (assignmentIds.length > 0) {
+      const { data: submissionFiles } = await supabase
+        .from("submissions")
+        .select("storage_path")
+        .in("assignment_id", assignmentIds)
+        .not("storage_path", "is", null);
+      const paths = (submissionFiles ?? [])
+        .map((f) => f.storage_path as string | null)
+        .filter(Boolean) as string[];
+      if (paths.length > 0)
+        await supabase.storage.from("submissions").remove(paths);
+    }
   } catch {
     // File cleanup must never block the deletion the admin confirmed.
   }
@@ -261,7 +281,8 @@ export async function deleteCourseAction(formData: FormData): Promise<void> {
   );
 
   // The delete cascades: classes, enrolments, teacher assignments, lessons,
-  // materials, live sessions and student progress under this course go too.
+  // materials, live sessions, assignments, submissions, grades and
+  // student progress under this course go too.
   const { error } = await supabase.from("courses").delete().eq("id", id);
   if (error) backTo("/admin/courses", "error", `Could not delete: ${error.message}`);
   await logActivity(supabase, ctx.userId, "course.deleted", "course", id, {
@@ -294,7 +315,8 @@ export async function deleteClassAction(formData: FormData): Promise<void> {
   await removeStoredFilesForClasses(supabase, [id]);
 
   // The delete cascades: enrolments, teacher assignments, lessons,
-  // materials, live sessions and student progress in this class go too.
+  // materials, live sessions, assignments, submissions, grades and
+  // student progress in this class go too.
   const { error } = await supabase.from("classes").delete().eq("id", id);
   if (error) backTo("/admin/classes", "error", `Could not delete: ${error.message}`);
   await logActivity(supabase, ctx.userId, "class.deleted", "class", id, {

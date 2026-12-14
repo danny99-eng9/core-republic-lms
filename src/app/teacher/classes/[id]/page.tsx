@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FormNotice } from "@/components/ui/form-notice";
-import { LiveClassSection, LessonsSection } from "@/components/learning/class-content";
+import {
+  LiveClassSection,
+  LessonsSection,
+  AssignmentsSection,
+} from "@/components/learning/class-content";
+import { getAssignments } from "@/features/assessment/queries";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/guards";
 import {
@@ -27,10 +32,15 @@ export default async function TeacherClassDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ notice?: string; error?: string; editLesson?: string }>;
+  searchParams: Promise<{
+    notice?: string;
+    error?: string;
+    editLesson?: string;
+    editAssignment?: string;
+  }>;
 }) {
   const { id } = await params;
-  const { notice, error, editLesson } = await searchParams;
+  const { notice, error, editLesson, editAssignment } = await searchParams;
   const ctx = await requireRole("teacher");
   const supabase = await createClient();
 
@@ -61,7 +71,8 @@ export default async function TeacherClassDetailPage({
     }
   ).classes;
 
-  const [meetingUrl, lessons, sessions, rosterRes] = await Promise.all([
+  const [meetingUrl, lessons, sessions, rosterRes, classAssignments] =
+    await Promise.all([
     getMeetingUrl(supabase, id),
     getLessonsWithMaterials(supabase, id),
     getLiveSessions(supabase, id),
@@ -69,8 +80,9 @@ export default async function TeacherClassDetailPage({
       .from("enrollments")
       .select("id, student_id, status, created_at, profiles!enrollments_student_id_fkey(full_name, email)")
       .eq("class_id", id)
-      .order("created_at", { ascending: true }),
-  ]);
+        .order("created_at", { ascending: true }),
+      getAssignments(supabase, id),
+    ]);
   const roster = (rosterRes.data ?? []) as unknown as RosterRow[];
 
   // Lessons completed per student (for the roster).
@@ -106,6 +118,13 @@ export default async function TeacherClassDetailPage({
       <LiveClassSection classId={id} back={back} meetingUrl={meetingUrl} sessions={sessions} />
 
       <LessonsSection classId={id} back={back} lessons={lessons} editingLessonId={editLesson} />
+
+      <AssignmentsSection
+        classId={id}
+        back={back}
+        assignments={classAssignments}
+        editingAssignmentId={editAssignment}
+      />
 
       <Card>
         <CardHeader>

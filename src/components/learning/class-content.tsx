@@ -20,6 +20,11 @@ import {
   deleteLiveSessionAction,
 } from "@/features/learning/actions";
 import { isRecordingLink, materialTypeLabel } from "@/features/learning/material-types";
+import {
+  saveAssignmentAction,
+  deleteAssignmentAction,
+} from "@/features/assessment/actions";
+import type { AssignmentView } from "@/features/assessment/queries";
 
 /**
  * The class content manager — standing Meet link, live-session scheduling,
@@ -406,6 +411,207 @@ export function LessonsSection({
             </CardContent>
           </Card>
         ))
+      )}
+    </>
+  );
+}
+
+/** Due date/time input defaults, in Nigerian time (UTC+1, no DST). */
+function dueInputValues(dueAt: string | null): { date: string; time: string } {
+  if (!dueAt) return { date: "", time: "" };
+  const lagos = new Date(new Date(dueAt).getTime() + 60 * 60 * 1000);
+  const iso = lagos.toISOString();
+  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+}
+
+export function AssignmentsSection({
+  classId,
+  back,
+  assignments,
+  editingAssignmentId,
+}: {
+  classId: string;
+  back: string;
+  assignments: AssignmentView[];
+  editingAssignmentId?: string;
+}) {
+  const editing = editingAssignmentId
+    ? assignments.find((a) => a.id === editingAssignmentId)
+    : undefined;
+  const due = dueInputValues(editing?.due_at ?? null);
+
+  return (
+    <>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            {editing
+              ? `Edit assignment “${editing.title}”`
+              : "Assignments — set an assignment"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form action={saveAssignmentAction} className="space-y-4">
+            <input type="hidden" name="classId" value={classId} />
+            <input type="hidden" name="back" value={back} />
+            {editing ? (
+              <input type="hidden" name="assignmentId" value={editing.id} />
+            ) : null}
+            <div>
+              <Label htmlFor="assignmentTitle">Assignment title</Label>
+              <Input
+                id="assignmentTitle"
+                name="title"
+                required
+                defaultValue={editing?.title ?? ""}
+                placeholder="e.g. Homework 1 — Fractions practice"
+                className="mt-1"
+              />
+            </div>
+            <div>
+              <Label htmlFor="assignmentInstructions">
+                Instructions (optional)
+              </Label>
+              <Textarea
+                id="assignmentInstructions"
+                name="instructions"
+                rows={4}
+                defaultValue={editing?.instructions ?? ""}
+                placeholder="What should learners do? They can type their answer and/or attach a file (PDF, Word, image…)."
+                className="mt-1"
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <Label htmlFor="assignmentDueDate">Due date (optional)</Label>
+                <Input
+                  id="assignmentDueDate"
+                  name="dueDate"
+                  type="date"
+                  defaultValue={due.date}
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="assignmentDueTime">Due time</Label>
+                <Input
+                  id="assignmentDueTime"
+                  name="dueTime"
+                  type="time"
+                  defaultValue={due.time}
+                  className="mt-1"
+                />
+                <p className="mt-1 text-xs text-ink/60">
+                  Nigerian time. Empty means end of day.
+                </p>
+              </div>
+              <div>
+                <Label htmlFor="assignmentMaxMarks">Maximum marks</Label>
+                <Input
+                  id="assignmentMaxMarks"
+                  name="maxMarks"
+                  type="number"
+                  min="1"
+                  step="any"
+                  required
+                  defaultValue={editing?.max_marks ?? 100}
+                  className="mt-1"
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink">
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="isPublished"
+                  defaultChecked={editing ? editing.is_published : true}
+                  className="h-4 w-4 accent-navy-900"
+                />
+                Published — learners can see and submit it
+              </label>
+              <label className="flex cursor-pointer items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="allowResubmission"
+                  defaultChecked={editing ? editing.allow_resubmission : true}
+                  className="h-4 w-4 accent-navy-900"
+                />
+                Allow resubmission before grading
+              </label>
+            </div>
+            <div className="flex gap-2">
+              <Button type="submit" variant="gold" size="sm">
+                {editing ? "Save assignment" : "Set assignment"}
+              </Button>
+              {editing ? (
+                <Button asChild variant="outline" size="sm">
+                  <Link href={back}>Cancel</Link>
+                </Button>
+              ) : null}
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      {assignments.length === 0 ? (
+        <Card>
+          <CardContent className="py-8 text-center text-sm text-ink/70">
+            No assignments yet. Set the first one above — learners submit from
+            their class page, and you grade here.
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>Assignments in this class</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="divide-y divide-navy-50">
+              {assignments.map((a) => (
+                <li
+                  key={a.id}
+                  className="flex flex-wrap items-center gap-2 py-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="font-medium text-navy-900">
+                      {a.title}{" "}
+                      {!a.is_published ? (
+                        <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold text-ink/70">
+                          Draft
+                        </span>
+                      ) : null}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink/60">
+                      {a.due_at
+                        ? `Due ${formatSessionTime(a.due_at)}`
+                        : "No due date"}{" "}
+                      · Max {a.max_marks} marks · {a.submission_count}{" "}
+                      submitted · {a.graded_count} graded
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-1.5">
+                    <Button asChild size="sm" variant="gold">
+                      <Link href={`${back}/assignments/${a.id}`}>
+                        Submissions &amp; grading
+                      </Link>
+                    </Button>
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`${back}?editAssignment=${a.id}`}>Edit</Link>
+                    </Button>
+                    <form action={deleteAssignmentAction}>
+                      <input type="hidden" name="classId" value={classId} />
+                      <input type="hidden" name="assignmentId" value={a.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <Button type="submit" size="sm" variant="danger">
+                        Delete
+                      </Button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
       )}
     </>
   );

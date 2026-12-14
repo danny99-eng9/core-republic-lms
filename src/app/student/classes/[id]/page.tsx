@@ -13,16 +13,22 @@ import {
 } from "@/features/learning/queries";
 import { toggleLessonCompleteAction } from "@/features/learning/actions";
 import { isRecordingLink, materialTypeLabel } from "@/features/learning/material-types";
+import { FormNotice } from "@/components/ui/form-notice";
+import { getStudentAssignments } from "@/features/assessment/queries";
+import { StudentAssignmentsSection } from "@/components/assessment/student-assignments";
 
 export const metadata: Metadata = { title: "My Class" };
 export const instant = false;
 
 export default async function StudentClassPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ notice?: string; error?: string }>;
 }) {
   const { id } = await params;
+  const { notice, error } = await searchParams;
   const ctx = await requireRole("learner");
   const supabase = await createClient();
 
@@ -57,12 +63,17 @@ export default async function StudentClassPage({
     }
   ).classes;
 
-  const [meetingUrl, lessons, sessions, progressRes] = await Promise.all([
-    getMeetingUrl(supabase, id),
-    getLessonsWithMaterials(supabase, id),
-    getLiveSessions(supabase, id),
-    supabase.from("lesson_progress").select("lesson_id").eq("student_id", ctx.userId),
-  ]);
+  const [meetingUrl, lessons, sessions, progressRes, assignmentItems] =
+    await Promise.all([
+      getMeetingUrl(supabase, id),
+      getLessonsWithMaterials(supabase, id),
+      getLiveSessions(supabase, id),
+      supabase
+        .from("lesson_progress")
+        .select("lesson_id")
+        .eq("student_id", ctx.userId),
+      getStudentAssignments(supabase, id, ctx.userId),
+    ]);
   const completed = new Set((progressRes.data ?? []).map((p) => p.lesson_id as string));
   const doneCount = lessons.filter((l) => completed.has(l.id)).length;
   const pct = lessons.length > 0 ? Math.round((doneCount / lessons.length) * 100) : 0;
@@ -97,6 +108,8 @@ export default async function StudentClassPage({
           </div>
         ) : null}
       </div>
+
+      <FormNotice notice={notice} error={error} />
 
       <Card>
         <CardHeader>
@@ -231,6 +244,13 @@ export default async function StudentClassPage({
           );
         })
       )}
+
+      <StudentAssignmentsSection
+        classId={id}
+        studentId={ctx.userId}
+        back={`/student/classes/${id}`}
+        items={assignmentItems}
+      />
     </div>
   );
 }

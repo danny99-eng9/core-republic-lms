@@ -13,7 +13,12 @@ import {
   removeEnrollmentAction,
 } from "@/features/admin/learning-actions";
 import { getMeetingUrl, getLiveSessions, getLessonsWithMaterials } from "@/features/learning/queries";
-import { LiveClassSection, LessonsSection } from "@/components/learning/class-content";
+import {
+  LiveClassSection,
+  LessonsSection,
+  AssignmentsSection,
+} from "@/components/learning/class-content";
+import { getAssignments } from "@/features/assessment/queries";
 
 export const metadata: Metadata = { title: "Class Management" };
 export const instant = false;
@@ -54,10 +59,15 @@ export default async function AdminClassDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ notice?: string; error?: string; editLesson?: string }>;
+  searchParams: Promise<{
+    notice?: string;
+    error?: string;
+    editLesson?: string;
+    editAssignment?: string;
+  }>;
 }) {
   const { id } = await params;
-  const { notice, error, editLesson } = await searchParams;
+  const { notice, error, editLesson, editAssignment } = await searchParams;
   const supabase = await createClient();
 
   const { data: classData } = await supabase
@@ -140,11 +150,13 @@ export default async function AdminClassDetailPage({
 
   const activeCount = enrollments.filter((e) => e.status === "active").length;
 
-  const [meetingUrl, classLessons, classSessions] = await Promise.all([
-    getMeetingUrl(supabase, id),
-    getLessonsWithMaterials(supabase, id),
-    getLiveSessions(supabase, id),
-  ]);
+  const [meetingUrl, classLessons, classSessions, classAssignments] =
+    await Promise.all([
+      getMeetingUrl(supabase, id),
+      getLessonsWithMaterials(supabase, id),
+      getLiveSessions(supabase, id),
+      getAssignments(supabase, id),
+    ]);
 
   return (
     <div className="space-y-6">
@@ -176,6 +188,13 @@ export default async function AdminClassDetailPage({
         back={`/admin/classes/${id}`}
         lessons={classLessons}
         editingLessonId={editLesson}
+      />
+
+      <AssignmentsSection
+        classId={id}
+        back={`/admin/classes/${id}`}
+        assignments={classAssignments}
+        editingAssignmentId={editAssignment}
       />
 
       <Card>
