@@ -72,3 +72,30 @@ export function materialTypeLabel(fileName: string | null | undefined): string {
       return "File";
   }
 }
+
+/**
+ * Class recordings are shared as links (YouTube unlisted, Google Drive,
+ * Vimeo or Loom) rather than uploaded files, so they cost nothing to host
+ * and stream well on students' phones. Links to those hosts are presented
+ * as recordings with a "Watch recording" button.
+ */
+const RECORDING_HOSTS = new Set([
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "youtu.be",
+  "vimeo.com",
+  "player.vimeo.com",
+  "loom.com",
+  "www.loom.com",
+  "drive.google.com",
+]);
+
+export function isRecordingLink(url: string | null | undefined): boolean {
+  if (!url) return false;
+  try {
+    return RECORDING_HOSTS.has(new URL(url).hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}

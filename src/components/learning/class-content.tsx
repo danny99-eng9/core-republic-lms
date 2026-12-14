@@ -19,7 +19,7 @@ import {
   saveLiveSessionAction,
   deleteLiveSessionAction,
 } from "@/features/learning/actions";
-import { materialTypeLabel } from "@/features/learning/material-types";
+import { isRecordingLink, materialTypeLabel } from "@/features/learning/material-types";
 
 /**
  * The class content manager — standing Meet link, live-session scheduling,
@@ -341,7 +341,11 @@ export function LessonsSection({
                   {lesson.materials.map((m) => (
                     <li key={m.id} className="flex flex-wrap items-center gap-2 py-2.5">
                       <span className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-semibold text-ink/70">
-                        {m.kind === "file" ? materialTypeLabel(m.file_name) : "Link"}
+                        {m.kind === "file"
+                          ? materialTypeLabel(m.file_name)
+                          : isRecordingLink(m.url)
+                            ? "Recording"
+                            : "Link"}
                       </span>
                       <span className="font-medium text-navy-900">{m.title}</span>
                       {m.kind === "file" && m.size_bytes ? (
@@ -358,7 +362,7 @@ export function LessonsSection({
                         {m.kind === "link" && m.url ? (
                           <Button asChild size="sm" variant="outline">
                             <a href={m.url} target="_blank" rel="noreferrer">
-                              Open link
+                              {isRecordingLink(m.url) ? "Watch recording" : "Open link"}
                             </a>
                           </Button>
                         ) : null}
@@ -377,7 +381,7 @@ export function LessonsSection({
 
               <div className="grid gap-5 border-t border-navy-50 pt-4 lg:grid-cols-2">
                 <div>
-                  <h4 className="text-sm font-semibold text-navy-900">Add a link</h4>
+                  <h4 className="text-sm font-semibold text-navy-900">Add a link or class recording</h4>
                   <form action={addLinkMaterialAction} className="mt-2 space-y-2">
                     <input type="hidden" name="lessonId" value={lesson.id} />
                     <input type="hidden" name="back" value={back} />
@@ -387,6 +391,10 @@ export function LessonsSection({
                       Add link
                     </Button>
                   </form>
+                  <p className="mt-2 text-xs text-ink/60">
+                    Class recording? Paste the YouTube (unlisted), Google Drive,
+                    Vimeo or Loom link — students will see a Watch recording button.
+                  </p>
                 </div>
                 <div>
                   <h4 className="text-sm font-semibold text-navy-900">Upload notes / a file</h4>
