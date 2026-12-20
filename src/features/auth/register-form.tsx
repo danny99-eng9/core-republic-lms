@@ -8,6 +8,7 @@ import { LEARNING_CATEGORIES } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { GoogleAuthButton } from "@/features/auth/google-button";
 
 function FieldError({ errors, name }: { errors?: Record<string, string[]>; name: string }) {
   const message = errors?.[name]?.[0];
@@ -44,7 +45,9 @@ export function RegisterForm() {
   void registerSchema;
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <div className="space-y-5">
+      <GoogleAuthButton />
+      <form action={action} className="space-y-5" noValidate>
       {state.error ? (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
           {state.error}
@@ -123,6 +126,7 @@ export function RegisterForm() {
           Log in
         </Link>
       </p>
-    </form>
+      </form>
+    </div>
   );
 }

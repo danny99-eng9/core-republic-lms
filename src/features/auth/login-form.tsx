@@ -6,6 +6,7 @@ import { signInAction, type FormState } from "@/features/auth/actions";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
+import { GoogleAuthButton } from "@/features/auth/google-button";
 
 export function LoginForm({ initialError }: { initialError?: string }) {
   const [state, action, pending] = useActionState<FormState, FormData>(
@@ -15,7 +16,9 @@ export function LoginForm({ initialError }: { initialError?: string }) {
   const error = state.error ?? initialError;
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <div className="space-y-5">
+      <GoogleAuthButton />
+      <form action={action} className="space-y-5" noValidate>
       {error ? (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
           {error}
@@ -46,6 +49,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
           Create an account
         </Link>
       </div>
-    </form>
+      </form>
+    </div>
   );
 }
