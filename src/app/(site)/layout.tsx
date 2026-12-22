@@ -29,6 +29,13 @@ function HeaderFallback() {
             {BRAND_NAME}
           </span>
         </Link>
+        <div className="ml-4 hidden items-center gap-5 lg:flex xl:ml-6">
+          {["About", "Programmes", "Tutors", "Contact", "FAQ"].map((label) => (
+            <span key={label} className="text-sm font-medium text-ink/80">
+              {label}
+            </span>
+          ))}
+        </div>
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <Button asChild variant="ghost" size="sm" className="hidden lg:inline-flex">
             <Link href="/login" tabIndex={-1}>Log in</Link>

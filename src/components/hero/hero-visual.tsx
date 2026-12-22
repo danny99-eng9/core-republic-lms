@@ -23,9 +23,9 @@ const KnowledgeCore = dynamic(
 export function OrbitFallback() {
   return (
     <div className="relative h-full w-full" aria-hidden>
-      <div className="absolute left-1/2 top-1/2 aspect-square w-[62%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-navy-800 shadow-[inset_-18px_-18px_36px_rgba(0,0,0,0.45),inset_12px_12px_28px_rgba(215,161,43,0.18)] ring-1 ring-gold-500/30" />
-      <div className="animate-orbit absolute left-1/2 top-1/2 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold-500/50 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]" />
-      <div className="animate-orbit-rev absolute left-1/2 top-1/2 aspect-square w-[104%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-400/35 [transform:translate(-50%,-50%)_rotate(18deg)_scaleY(0.38)]" />
+      <div className="absolute left-[62%] top-[38%] aspect-square w-[58%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#1a4476] shadow-[inset_-18px_-18px_36px_rgba(0,0,0,0.45),inset_12px_12px_28px_rgba(215,161,43,0.18)] ring-1 ring-gold-500/30" />
+      <div className="animate-orbit absolute left-1/2 top-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-gold-500/80 [transform:translate(-50%,-50%)_rotate(-14deg)_scaleY(0.42)]" />
+      <div className="animate-orbit-rev absolute left-1/2 top-1/2 aspect-square w-[134%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-400/60 [transform:translate(-50%,-50%)_rotate(18deg)_scaleY(0.38)]" />
       <span className="absolute left-[16%] top-[30%] h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_rgba(0,210,148,0.9)]" />
       <span className="absolute right-[12%] top-[58%] h-2 w-2 rounded-full bg-gold-400 shadow-[0_0_10px_rgba(215,161,43,0.9)]" />
       <span className="absolute bottom-[18%] left-[30%] h-2 w-2 rounded-full bg-gold-500 shadow-[0_0_10px_rgba(215,161,43,0.9)]" />
@@ -92,7 +92,7 @@ export function HeroVisual({ children }: { children: ReactNode }) {
     >
       {/* 3D / fallback backdrop layer, framing the photograph */}
       <div
-        className="pointer-events-none absolute -inset-x-6 -inset-y-10 sm:-inset-x-10"
+        className="pointer-events-none absolute -inset-x-10 -inset-y-12 sm:-inset-x-16 lg:-inset-x-24 lg:-inset-y-16"
         aria-hidden
       >
         {useWebGL ? (

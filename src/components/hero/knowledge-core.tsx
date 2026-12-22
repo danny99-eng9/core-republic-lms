@@ -14,7 +14,6 @@ import * as THREE from "three";
  * pauses the render loop (frameloop="never") when off-screen/hidden.
  */
 
-const NAVY = "#0b2547";
 const NAVY_LIGHT = "#1a4476";
 const GOLD = "#d7a12b";
 const EMERALD = "#00d294";
@@ -61,12 +60,12 @@ function CoreScene({
       const targetX = pointerRef.current.y * -0.18;
       group.current.rotation.y += (targetY - group.current.rotation.y) * 0.045;
       group.current.rotation.x += (targetX - group.current.rotation.x) * 0.045;
-      group.current.position.y = Math.sin(t * 0.7) * 0.045;
+      group.current.position.y = 0.38 + Math.sin(t * 0.7) * 0.045;
     }
   });
 
   return (
-    <group ref={group}>
+    <group ref={group} position={[0.6, 0.38, 0]}>
       <ambientLight intensity={0.85} />
       <directionalLight position={[4, 3, 5]} intensity={1.6} />
       <directionalLight position={[-5, -2, -3]} intensity={0.5} color={GOLD} />
@@ -75,11 +74,11 @@ function CoreScene({
       {/* Matte navy core */}
       <mesh ref={core}>
         <icosahedronGeometry args={[1.12, 2]} />
-        <meshStandardMaterial color={NAVY} roughness={0.55} metalness={0.25} flatShading />
+        <meshStandardMaterial color={NAVY_LIGHT} emissive="#0b2547" emissiveIntensity={0.55} roughness={0.5} metalness={0.3} flatShading />
       </mesh>
       {/* Gold wireframe shell */}
       <mesh geometry={wireframe}>
-        <meshBasicMaterial color={GOLD} wireframe transparent opacity={0.16} />
+        <meshBasicMaterial color={GOLD} wireframe transparent opacity={0.3} />
       </mesh>
       {/* Inner glow */}
       <mesh>
@@ -90,12 +89,12 @@ function CoreScene({
       {/* Orbital ring A */}
       <group ref={ringA} rotation={[0.42, 0, 0.18]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.72, 0.016, 10, 128]} />
-          <meshStandardMaterial color={GOLD} roughness={0.25} metalness={0.9} />
+          <torusGeometry args={[1.72, 0.034, 10, 128]} />
+          <meshStandardMaterial color={GOLD} emissive={GOLD} emissiveIntensity={0.45} roughness={0.25} metalness={0.9} />
         </mesh>
         {NODES.filter((n) => n.tilt > 0).map((node, i) => (
           <mesh key={i} position={nodePosition(node.angle, 0, 1.72)}>
-            <sphereGeometry args={[node.size, 16, 16]} />
+            <sphereGeometry args={[node.size * 1.6, 16, 16]} />
             <meshStandardMaterial
               color={node.color}
               emissive={node.color}
@@ -109,12 +108,12 @@ function CoreScene({
       {/* Orbital ring B */}
       <group ref={ringB} rotation={[-0.3, 0.4, -0.22]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.95, 0.011, 10, 128]} />
-          <meshStandardMaterial color={GOLD} roughness={0.3} metalness={0.85} transparent opacity={0.8} />
+          <torusGeometry args={[1.95, 0.022, 10, 128]} />
+          <meshStandardMaterial color={GOLD} emissive={GOLD} emissiveIntensity={0.35} roughness={0.3} metalness={0.85} transparent opacity={0.9} />
         </mesh>
         {NODES.filter((n) => n.tilt < 0).map((node, i) => (
           <mesh key={i} position={nodePosition(node.angle, 0, 1.95)}>
-            <sphereGeometry args={[node.size, 16, 16]} />
+            <sphereGeometry args={[node.size * 1.6, 16, 16]} />
             <meshStandardMaterial
               color={node.color}
               emissive={node.color}
