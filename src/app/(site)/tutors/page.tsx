@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, Section } from "@/components/layout/page-hero";
 import { Button } from "@/components/ui/button";
+import { TUTORS } from "@/lib/tutors";
+import { TutorGrid } from "@/features/tutors/tutor-grid";
 
 export const metadata: Metadata = { title: "Tutors & Instructors" };
 
@@ -34,6 +36,8 @@ export default function TutorsPage() {
             <Link href="/register">Create your account</Link>
           </Button>
         </div>
+        {/* Real profiles appear here once added in src/lib/tutors.ts. */}
+        <TutorGrid tutors={TUTORS} />
       </Section>
     </>
   );

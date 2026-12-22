@@ -1,23 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, Section } from "@/components/layout/page-hero";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
+import type { PublicCourse } from "@/lib/courses";
+import { CourseCatalogue } from "@/features/courses/course-catalogue";
 
 export const metadata: Metadata = { title: "Course Catalogue" };
 export const instant = false;
 
-interface CourseRow {
-  id: string;
-  title: string;
-  slug: string;
-  description: string | null;
-  level: string | null;
-  programs: { name: string } | null;
-}
-
-async function getPublicCourses(): Promise<CourseRow[]> {
+async function getPublicCourses(): Promise<PublicCourse[]> {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -27,7 +19,7 @@ async function getPublicCourses(): Promise<CourseRow[]> {
       .eq("is_archived", false)
       .order("title");
     if (error) return [];
-    return (data ?? []) as unknown as CourseRow[];
+    return (data ?? []) as unknown as PublicCourse[];
   } catch {
     return [];
   }
@@ -58,33 +50,7 @@ export default async function CoursesPage() {
             </Button>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {courses.map((course) => (
-              <Card key={course.id}>
-                <CardContent>
-                  {course.programs?.name ? (
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gold-700">
-                      {course.programs.name}
-                    </p>
-                  ) : null}
-                  <h2 className="mt-1 text-lg font-bold text-navy-900">
-                    {course.title}
-                  </h2>
-                  {course.level ? (
-                    <p className="mt-1 text-xs text-ink/60">{course.level}</p>
-                  ) : null}
-                  {course.description ? (
-                    <p className="mt-3 line-clamp-3 text-sm text-ink/75">
-                      {course.description}
-                    </p>
-                  ) : null}
-                  <Button asChild variant="outline" size="sm" className="mt-5">
-                    <Link href={`/courses/${course.slug}`}>View course</Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <CourseCatalogue courses={courses} />
         )}
       </Section>
     </>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChevronDown } from "lucide-react";
 import { PageHero, Section } from "@/components/layout/page-hero";
 import { FAQS } from "@/lib/content";
 
@@ -11,11 +12,17 @@ export default function FaqPage() {
       <Section>
         <div className="mx-auto max-w-3xl divide-y divide-navy-100">
           {FAQS.map((faq) => (
-            <details key={faq.question} className="group py-5">
-              <summary className="cursor-pointer list-none text-base font-semibold text-navy-900 marker:hidden">
-                {faq.question}
+            <details key={faq.question} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-2 py-5 text-base font-semibold text-navy-900 transition marker:hidden hover:bg-gold-50 hover:text-navy-800 focus-visible:bg-gold-50 [&::-webkit-details-marker]:hidden">
+                <span>{faq.question}</span>
+                <span
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-navy-100 bg-white text-gold-700 transition group-hover:border-gold-400"
+                  aria-hidden
+                >
+                  <ChevronDown className="h-4 w-4 transition-transform duration-300 group-open:rotate-180" />
+                </span>
               </summary>
-              <p className="mt-2 text-sm leading-relaxed text-ink/75">
+              <p className="faq-answer px-2 pb-5 text-sm leading-relaxed text-ink/75">
                 {faq.answer}
               </p>
             </details>

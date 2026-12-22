@@ -74,7 +74,7 @@ export default async function AdminClassesPage({
 
   // Full wipe counts for the delete confirmation — deleting a class
   // cascades to everything inside it.
-  let wipe = {
+  const wipe = {
     learners: 0,
     teachers: 0,
     lessons: 0,

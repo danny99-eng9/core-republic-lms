@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="CORE REPUBLIC">
+  <path d="M32 3 54 10v20c0 15-9.4 25.4-22 31C19.4 55.4 10 45 10 30V10L32 3Z" fill="#071d40"/>
+  <path d="M32 7.2 50 13v17c0 12.6-7.7 21.6-18 26.5C21.7 51.6 14 42.6 14 30V13l18-5.8Z" fill="none" stroke="#d7a12b" stroke-width="2.4"/>
+  <text x="32" y="39" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="19" font-weight="700" fill="#ffffff" letter-spacing="1">CR</text>
+  <path d="M22 45h20" stroke="#d7a12b" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

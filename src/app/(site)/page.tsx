@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, GraduationCap, MonitorPlay } from "lucide-rea
 import { SITE_IMAGES, BRAND_HEADLINE, BRAND_TAGLINE, CONTACT_PHONE } from "@/lib/brand";
 import {
   SUBJECTS,
+  SUBJECT_DETAILS,
   TECHNOLOGY_SKILLS,
   LIFE_SKILLS,
   WHY_CHOOSE_US,
@@ -12,6 +13,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Section } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/ui/reveal";
+import { HeroVisual } from "@/components/hero/hero-visual";
+import { TiltCard } from "@/components/motion/tilt-card";
+import { EnrolmentStepper } from "@/components/motion/enrolment-stepper";
+import { CtaParticles } from "@/components/motion/cta-particles";
+import { HeroAudience } from "@/components/hero/hero-audience";
 
 const PROGRAMME_CARDS = [
   {
@@ -56,34 +62,14 @@ export default function HomePage() {
             <h1 className="mt-4 text-4xl font-bold leading-tight text-white sm:text-5xl">
               {BRAND_HEADLINE}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-white/80">
-              Let your child learn from the professionals. CORE REPUBLIC provides
-              high-quality, personalized instruction that equips students with
-              academic excellence, practical skills, and the confidence to
-              thrive anywhere in the world.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button asChild variant="gold" size="lg">
-                <Link href="/register">Create your account</Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                className="bg-white/10 text-white hover:bg-white/20"
-              >
-                <Link href="/programmes">Explore programmes</Link>
-              </Button>
+            <div className="mt-6">
+              <HeroAudience />
             </div>
-            <p className="mt-6 text-sm text-white/70">
-              Questions? Call us on{" "}
-              <a href={`tel:${CONTACT_PHONE}`} className="font-semibold text-gold-300">
-                {CONTACT_PHONE}
-              </a>
-            </p>
           </div>
 
-          {/* Hero photograph with floating detail cards */}
-          <div className="relative mx-auto w-full max-w-xl lg:mx-0">
+          {/* Hero photograph framed by the 3D Knowledge Core, floating badges */}
+          <HeroVisual>
+          <div className="relative">
             <div
               className="absolute -right-3 -top-3 h-full w-full rounded-[1.75rem] border border-gold-500/40"
               aria-hidden
@@ -122,6 +108,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+          </HeroVisual>
         </div>
       </section>
 
@@ -139,34 +126,36 @@ export default function HomePage() {
         </Reveal>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {PROGRAMME_CARDS.map((card, i) => (
-            <Reveal key={card.title} delay={i * 120}>
-              <Link
-                href={card.href}
-                className="group block overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-xl"
-              >
-                <div className="overflow-hidden">
-                  <Image
-                    src={card.image}
-                    alt={card.alt}
-                    width={880}
-                    height={560}
-                    className="aspect-[11/7] w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-lg font-bold text-navy-900">{card.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink/70">
-                    {card.text}
-                  </p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-700">
-                    Explore
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
-                      aria-hidden
+            <Reveal key={card.title} delay={i * 60} className="h-full">
+              <TiltCard className="h-full">
+                <Link
+                  href={card.href}
+                  className="group block h-full overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm transition duration-300 hover:shadow-xl"
+                >
+                  <div className="overflow-hidden [transform:translateZ(24px)]">
+                    <Image
+                      src={card.image}
+                      alt={card.alt}
+                      width={880}
+                      height={560}
+                      className="aspect-[11/7] w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                  </span>
-                </div>
-              </Link>
+                  </div>
+                  <div className="p-6 [transform:translateZ(16px)]">
+                    <h3 className="text-lg font-bold text-navy-900">{card.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                      {card.text}
+                    </p>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-700 [transform:translateZ(20px)]">
+                      Explore
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                        aria-hidden
+                      />
+                    </span>
+                  </div>
+                </Link>
+              </TiltCard>
             </Reveal>
           ))}
         </div>
@@ -183,14 +172,25 @@ export default function HomePage() {
             the U.S. Curriculum by experienced and professional tutors.
           </p>
         </Reveal>
-        <Reveal delay={100}>
+        <Reveal delay={60}>
           <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {SUBJECTS.map((subject) => (
-              <li
-                key={subject}
-                className="rounded-xl border border-navy-100 bg-white px-4 py-3 text-sm font-medium text-navy-900 transition duration-300 hover:-translate-y-0.5 hover:border-gold-400 hover:shadow-md"
-              >
-                {subject}
+              <li key={subject}>
+                <Link
+                  href="/academic-learning#subjects"
+                  className="group block h-full rounded-xl border border-navy-100 bg-white px-4 py-3 transition duration-300 hover:-translate-y-0.5 hover:border-gold-400 hover:shadow-md focus-visible:border-gold-400"
+                >
+                  <span className="flex items-center justify-between gap-2 text-sm font-semibold text-navy-900">
+                    {subject}
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 text-gold-600 opacity-0 transition duration-300 group-hover:translate-x-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      aria-hidden
+                    />
+                  </span>
+                  <span className="mt-1 block text-xs leading-relaxed text-ink/60">
+                    {SUBJECT_DETAILS[subject]}
+                  </span>
+                </Link>
               </li>
             ))}
           </ul>
@@ -225,7 +225,7 @@ export default function HomePage() {
             </Card>
           </Reveal>
 
-          <Reveal delay={120}>
+          <Reveal delay={60}>
             <Card className="h-full transition duration-300 hover:shadow-lg">
               <CardContent>
                 <h2 className="text-xl font-bold text-navy-900">
@@ -242,6 +242,9 @@ export default function HomePage() {
                 <p className="mt-4 text-sm text-ink/60">
                   And many other valuable 21st-century skills.
                 </p>
+                <Button asChild variant="outline" size="sm" className="mt-6">
+                  <Link href="/professional-development">Explore life skills</Link>
+                </Button>
               </CardContent>
             </Card>
           </Reveal>
@@ -268,29 +271,20 @@ export default function HomePage() {
               ))}
             </ul>
           </Reveal>
-          <Reveal delay={120}>
+          <Reveal delay={60}>
             <Card className="border-gold-200 bg-gold-50">
               <CardContent>
                 <h3 className="text-lg font-bold text-navy-900">
                   How enrolment works
                 </h3>
-                <ol className="mt-5 space-y-4 text-sm text-ink/85">
-                  {[
+                <EnrolmentStepper
+                  steps={[
                     ["Create your account", "Register with your details and learning interests."],
                     ["Verify your email", "Click the link we send you to confirm your address."],
                     ["Account review", "Our team reviews and approves your account."],
                     ["Start learning", "Sign in to your dashboard to see your classes, lessons and assignments."],
-                  ].map(([title, text], i) => (
-                    <li key={title} className="flex gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-500 text-sm font-bold text-navy-950">
-                        {i + 1}
-                      </span>
-                      <span>
-                        <strong className="text-navy-900">{title}</strong> — {text}
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+                  ]}
+                />
                 <Button asChild variant="gold" className="mt-6">
                   <Link href="/register">Register now</Link>
                 </Button>
@@ -301,8 +295,9 @@ export default function HomePage() {
       </Section>
 
       {/* Closing call to action */}
-      <section className="bg-navy-950">
-        <Reveal className="mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-navy-950">
+        <CtaParticles />
+        <Reveal className="relative mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-widest text-gold-400">
             {BRAND_TAGLINE}
           </p>
@@ -310,8 +305,9 @@ export default function HomePage() {
             Give your child the CORE REPUBLIC advantage
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-white/75">
-            Registration is open now. Create an account, and our team will
-            review it and help you take the next step.
+            Registration is open now — for school learners and working
+            professionals alike. Create an account, and our team will review
+            it and help you take the next step.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild variant="gold" size="lg">

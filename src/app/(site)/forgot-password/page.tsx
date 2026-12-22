@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Section } from "@/components/layout/page-hero";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ForgotPasswordForm } from "@/features/auth/password-forms";
@@ -19,6 +20,12 @@ export default function ForgotPasswordPage() {
           </CardHeader>
           <CardContent>
             <ForgotPasswordForm />
+            <p className="mt-5 text-center text-sm text-ink/70">
+              Remembered your password?{" "}
+              <Link href="/login" className="font-medium text-navy-800 underline">
+                Log in
+              </Link>
+            </p>
           </CardContent>
         </Card>
       </div>

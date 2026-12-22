@@ -16,7 +16,7 @@ export default function AcademicLearningPage() {
         imageAlt="A student studying with his laptop and notebook while a tutor assists him"
       />
       <Section>
-        <h2 className="text-xl font-bold text-navy-900">Subjects we offer</h2>
+        <h2 id="subjects" className="scroll-mt-24 text-xl font-bold text-navy-900">Subjects we offer</h2>
         <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SUBJECTS.map((subject) => (
             <li

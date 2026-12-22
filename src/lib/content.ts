@@ -17,6 +17,25 @@ export const SUBJECTS = [
   "Hausa",
 ] as const;
 
+/**
+ * Concise subject previews for the homepage micro-cards. Generic topic
+ * descriptions only — levels follow the flyer (primary, secondary and
+ * university-level support, U.S. Curriculum).
+ */
+export const SUBJECT_DETAILS: Record<(typeof SUBJECTS)[number], string> = {
+  Mathematics: "Number, algebra, geometry and problem-solving",
+  "English Language": "Reading, writing, grammar and comprehension",
+  Literature: "Stories, poetry, drama and literary analysis",
+  Physics: "Motion, energy, electricity and how things work",
+  Chemistry: "Matter, reactions and the elements around us",
+  Biology: "Living things, the human body and ecosystems",
+  History: "People, places and events that shaped our world",
+  Coding: "Programming logic, projects and creative problem-solving",
+  Yoruba: "Language, culture and confident conversation",
+  Igbo: "Language, culture and confident conversation",
+  Hausa: "Language, culture and confident conversation",
+};
+
 export const TECHNOLOGY_SKILLS = [
   "Coding & Programming",
   "Artificial Intelligence (AI) Fundamentals",

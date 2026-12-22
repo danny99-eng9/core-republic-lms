@@ -48,6 +48,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      // The brand icon ships as app/icon.svg (text, deploys reliably);
+      // answer direct /favicon.ico requests with it instead of a 404.
+      { source: "/favicon.ico", destination: "/icon.svg", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

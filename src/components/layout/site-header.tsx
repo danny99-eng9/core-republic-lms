@@ -4,26 +4,18 @@ import { LOGO_PATH, BRAND_NAME } from "@/lib/brand";
 import { getUserContext, homePathFor } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { MobileMenu } from "@/components/layout/mobile-menu";
-
-const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/programmes", label: "Programmes" },
-  { href: "/courses", label: "Courses" },
-  { href: "/technology-skills", label: "Technology Skills" },
-  { href: "/tutors", label: "Tutors" },
-  { href: "/contact", label: "Contact" },
-  { href: "/faq", label: "FAQ" },
-];
+import { ProgrammesDropdown } from "@/components/layout/programmes-dropdown";
+import { NAV_LINKS } from "@/components/layout/nav-items";
 
 export async function SiteHeader() {
   const ctx = await getUserContext();
+  const dashboardHref = ctx ? homePathFor(ctx) : null;
 
   return (
     <header className="sticky top-0 z-40 border-b border-navy-100 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-navy-900">
+      <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-navy-900">
             <Image
               src={LOGO_PATH}
               alt="CORE REPUBLIC logo"
@@ -32,39 +24,51 @@ export async function SiteHeader() {
               className="h-10 w-10 object-contain"
             />
           </span>
-          <span className="text-base font-bold tracking-wide text-navy-900">
+          <span className="whitespace-nowrap text-sm font-bold tracking-wide text-navy-900 sm:text-base">
             {BRAND_NAME}
           </span>
         </Link>
 
         <nav
           aria-label="Main navigation"
-          className="ml-6 hidden items-center gap-5 lg:flex"
+          className="ml-4 hidden items-center gap-5 lg:flex xl:ml-6"
         >
-          {NAV.map((item) => (
+          <Link
+            href="/about"
+            className="text-sm font-medium text-ink/80 transition hover:text-navy-900"
+          >
+            About
+          </Link>
+          <ProgrammesDropdown />
+          {NAV_LINKS.filter((item) => item.href !== "/about").map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-ink/80 hover:text-navy-900"
+              className="text-sm font-medium text-ink/80 transition hover:text-navy-900"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
           {ctx ? (
             <>
-              <span className="hidden text-sm text-ink/70 sm:block">
+              <span className="hidden max-w-44 truncate text-sm text-ink/70 xl:block">
                 {ctx.fullName || ctx.email}
               </span>
-              <Button asChild size="sm">
-                <Link href={homePathFor(ctx)}>My dashboard</Link>
+              <Button asChild size="sm" className="hidden sm:inline-flex">
+                <Link href={dashboardHref ?? "/login"}>My dashboard</Link>
               </Button>
             </>
           ) : (
             <>
-              <Button asChild variant="ghost" size="sm">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="hidden lg:inline-flex"
+              >
                 <Link href="/login">Log in</Link>
               </Button>
               <Button asChild variant="gold" size="sm">
@@ -72,7 +76,7 @@ export async function SiteHeader() {
               </Button>
             </>
           )}
-          <MobileMenu items={NAV} />
+          <MobileMenu dashboardHref={dashboardHref} />
         </div>
       </div>
     </header>
