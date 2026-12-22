@@ -41,7 +41,7 @@ export default function ProgrammesPage() {
         <div className="grid gap-6 md:grid-cols-2">
           {PROGRAMMES.map((p) => (
             <TiltCard key={p.href} className="h-full">
-              <Card className="surface-raised-lift h-full">
+              <Card className="h-full transition duration-300 hover:shadow-xl">
                 <CardContent>
                   <h2 className="text-lg font-bold text-navy-900 [transform:translateZ(16px)]">
                     {p.title}

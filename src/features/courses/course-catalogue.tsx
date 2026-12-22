@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
-import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +41,7 @@ export function CourseCatalogue({ courses }: { courses: PublicCourse[] }) {
         <div
           role="tablist"
           aria-label="Filter courses by category"
-          className="surface-recessed flex flex-wrap gap-1 rounded-full p-1"
+          className="flex flex-wrap gap-2"
         >
           {COURSE_CATEGORIES.map((tab) => (
             <button
@@ -51,21 +50,13 @@ export function CourseCatalogue({ courses }: { courses: PublicCourse[] }) {
               aria-selected={category === tab.value}
               onClick={() => setCategory(tab.value)}
               className={cn(
-                "relative rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                "rounded-full border px-4 py-2 text-sm font-medium transition",
                 category === tab.value
-                  ? "font-semibold text-white"
-                  : "text-navy-900 hover:text-gold-700"
+                  ? "border-navy-900 bg-navy-900 text-white"
+                  : "border-navy-200 bg-white text-navy-900 hover:border-gold-400 hover:bg-gold-50"
               )}
             >
-              {category === tab.value ? (
-                <motion.span
-                  layoutId="course-category-thumb"
-                  aria-hidden
-                  transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.7 }}
-                  className="thumb-navy absolute inset-0 rounded-full"
-                />
-              ) : null}
-              <span className="relative z-10">{tab.label}</span>
+              {tab.label}
             </button>
           ))}
         </div>
@@ -91,7 +82,7 @@ export function CourseCatalogue({ courses }: { courses: PublicCourse[] }) {
       </p>
 
       {filtered.length === 0 ? (
-        <div className="surface-recessed mx-auto mt-8 max-w-xl rounded-2xl border-dashed px-6 py-12 text-center">
+        <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-dashed border-navy-200 bg-mist px-6 py-12 text-center">
           <h2 className="text-lg font-semibold text-navy-900">
             No courses match
           </h2>
@@ -113,7 +104,7 @@ export function CourseCatalogue({ courses }: { courses: PublicCourse[] }) {
       ) : (
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((course) => (
-            <Card key={course.id} className="surface-raised-lift hover:-translate-y-1">
+            <Card key={course.id} className="transition duration-300 hover:-translate-y-1 hover:shadow-xl">
               <CardContent>
                 {course.programs?.name ? (
                   <p className="text-xs font-semibold uppercase tracking-wider text-gold-700">

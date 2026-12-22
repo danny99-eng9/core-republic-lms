@@ -15,7 +15,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-navy-100 bg-white/95 backdrop-blur">
       <div className="relative mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-          <span className="shield-badge flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-navy-900">
             <Image
               src={LOGO_PATH}
               alt="CORE REPUBLIC logo"

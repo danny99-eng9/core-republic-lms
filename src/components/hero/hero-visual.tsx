@@ -2,12 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import {
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "framer-motion";
 
 /**
  * Hero visual frame: layers the 3D Knowledge Core behind the existing
@@ -39,60 +33,11 @@ export function OrbitFallback() {
   );
 }
 
-/**
- * Floating acrylic nameplate with a gentle damped framer-motion float.
- * MotionConfig reducedMotion="user" stills the transform automatically.
- */
-export function FloatingBadge({
-  children,
-  className,
-  duration = 5.5,
-  delay = 0,
-}: {
-  children: ReactNode;
-  className?: string;
-  duration?: number;
-  delay?: number;
-}) {
-  return (
-    <motion.div
-      className={className}
-      animate={{ y: [0, -6, 0] }}
-      transition={{ duration, delay, repeat: Infinity, ease: "easeInOut" }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
 export function HeroVisual({ children }: { children: ReactNode }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0 });
   const [useWebGL, setUseWebGL] = useState(false);
   const [active, setActive] = useState(true);
-  const [finePointer, setFinePointer] = useState(false);
-
-  // Mounted-plaque pointer parallax: max ~5deg, fine pointers only.
-  const px = useMotionValue(0);
-  const py = useMotionValue(0);
-  const rotateX = useSpring(useTransform(py, [-1, 1], [5, -5]), {
-    stiffness: 140,
-    damping: 20,
-    mass: 0.7,
-  });
-  const rotateY = useSpring(useTransform(px, [-1, 1], [-5, 5]), {
-    stiffness: 140,
-    damping: 20,
-    mass: 0.7,
-  });
-
-  useEffect(() => {
-    const mq = window.matchMedia("(pointer: fine)");
-    const update = () => setFinePointer(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -129,10 +74,6 @@ export function HeroVisual({ children }: { children: ReactNode }) {
       x: ((event.clientX - rect.left) / rect.width) * 2 - 1,
       y: ((event.clientY - rect.top) / rect.height) * 2 - 1,
     };
-    if (finePointer && useWebGL) {
-      px.set(pointerRef.current.x);
-      py.set(pointerRef.current.y);
-    }
   }
 
   return (
@@ -141,8 +82,6 @@ export function HeroVisual({ children }: { children: ReactNode }) {
       onPointerMove={onPointerMove}
       onPointerLeave={() => {
         pointerRef.current = { x: 0, y: 0 };
-        px.set(0);
-        py.set(0);
       }}
       className="relative mx-auto w-full max-w-xl lg:mx-0"
     >
@@ -157,12 +96,7 @@ export function HeroVisual({ children }: { children: ReactNode }) {
           <OrbitFallback />
         )}
       </div>
-      <motion.div
-        style={{ rotateX, rotateY, transformPerspective: 1100 }}
-        className="relative z-10 px-2 py-4 will-change-transform sm:px-6"
-      >
-        {children}
-      </motion.div>
+      <div className="relative z-10 px-2 py-4 sm:px-6">{children}</div>
     </div>
   );
 }

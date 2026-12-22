@@ -20,7 +20,7 @@ export default function ContactPage() {
       />
       <Section>
         <div className="grid gap-6 md:grid-cols-2">
-          <Card className="surface-raised-lift">
+          <Card>
             <CardContent>
               <Phone className="h-6 w-6 text-gold-600" aria-hidden />
               <h2 className="mt-3 text-lg font-bold text-navy-900">Call us</h2>
@@ -29,7 +29,7 @@ export default function ContactPage() {
               </p>
               <a
                 href={`tel:${phone}`}
-                className="surface-recessed mt-3 block rounded-xl px-4 py-3 text-2xl font-bold tracking-wide text-navy-900"
+                className="mt-3 block text-2xl font-bold text-navy-900"
               >
                 {phone}
               </a>
@@ -63,7 +63,7 @@ export default function ContactPage() {
               ) : null}
             </CardContent>
           </Card>
-          <Card className="surface-raised-lift">
+          <Card>
             <CardContent>
               <h2 className="text-lg font-bold text-navy-900">Enrol online</h2>
               <p className="mt-1 text-sm text-ink/70">
@@ -97,7 +97,7 @@ export default function ContactPage() {
               <InquiryForm />
             </CardContent>
           </Card>
-          <div className="surface-parchment rounded-2xl px-6 py-6">
+          <div className="rounded-2xl border border-gold-200 bg-gold-50 px-6 py-6">
             <h2 className="text-base font-bold text-navy-900">
               Not sure where to start?
             </h2>
@@ -105,7 +105,7 @@ export default function ContactPage() {
               Browse academic learning, technology skills and professional
               development, or call us and we will help you choose.
             </p>
-            <Button asChild variant="outline" size="sm" className="mt-4">
+            <Button asChild variant="outline" size="sm" className="mt-4 bg-white">
               <Link href="/programmes">Explore programmes</Link>
             </Button>
           </div>

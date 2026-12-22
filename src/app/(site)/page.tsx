@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Section } from "@/components/layout/page-hero";
 import { Reveal } from "@/components/ui/reveal";
-import { FloatingBadge, HeroVisual } from "@/components/hero/hero-visual";
+import { HeroVisual } from "@/components/hero/hero-visual";
 import { TiltCard } from "@/components/motion/tilt-card";
 import { EnrolmentStepper } from "@/components/motion/enrolment-stepper";
 import { CtaParticles } from "@/components/motion/cta-particles";
@@ -56,7 +56,7 @@ export default function HomePage() {
       >
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
           <div>
-            <p className="eyebrow-plate inline-flex rounded-full px-4 py-1.5 text-sm font-semibold uppercase tracking-widest text-gold-300">
+            <p className="text-sm font-semibold uppercase tracking-widest text-gold-400">
               {BRAND_TAGLINE}
             </p>
             <h1 className="mt-4 text-4xl font-bold leading-tight text-white sm:text-5xl">
@@ -69,25 +69,23 @@ export default function HomePage() {
 
           {/* Hero photograph framed by the 3D Knowledge Core, floating badges */}
           <HeroVisual>
-          <div className="relative -rotate-1">
+          <div className="relative">
             <div
               className="absolute -right-3 -top-3 h-full w-full rounded-[1.75rem] border border-gold-500/40"
               aria-hidden
             />
-            <div className="surface-plaque relative rounded-[1.75rem] p-2">
-              <Image
-                src={SITE_IMAGES.hero}
-                alt="A CORE REPUBLIC tutor helping two school pupils with their workbook"
-                width={1200}
-                height={900}
-                priority
-                className="relative aspect-[3/2] w-full rounded-[1.35rem] object-cover ring-1 ring-white/20"
-              />
-            </div>
-            <FloatingBadge className="badge-acrylic absolute -left-3 top-6 flex items-center gap-2.5 rounded-2xl px-4 py-3 backdrop-blur-md sm:-left-6">
+            <Image
+              src={SITE_IMAGES.hero}
+              alt="A CORE REPUBLIC tutor helping two school pupils with their workbook"
+              width={1200}
+              height={900}
+              priority
+              className="relative aspect-[3/2] w-full rounded-[1.75rem] object-cover shadow-2xl ring-1 ring-white/20"
+            />
+            <div className="animate-float absolute -left-3 top-6 flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 shadow-xl sm:-left-6">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-led opacity-50" />
-                <span className="led-dot relative inline-flex h-2.5 w-2.5 rounded-full" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
               </span>
               <div className="text-left">
                 <p className="text-sm font-semibold leading-tight text-navy-900">
@@ -97,8 +95,8 @@ export default function HomePage() {
                   One-on-one &amp; small groups
                 </p>
               </div>
-            </FloatingBadge>
-            <FloatingBadge duration={6.5} delay={1.2} className="badge-acrylic absolute -bottom-5 right-4 flex items-center gap-2.5 rounded-2xl px-4 py-3 backdrop-blur-md">
+            </div>
+            <div className="animate-float-delayed absolute -bottom-5 right-4 flex items-center gap-2.5 rounded-2xl bg-white px-4 py-3 shadow-xl">
               <GraduationCap className="h-6 w-6 text-gold-600" aria-hidden />
               <div className="text-left">
                 <p className="text-sm font-semibold leading-tight text-navy-900">
@@ -108,7 +106,7 @@ export default function HomePage() {
                   Experienced, professional tutors
                 </p>
               </div>
-            </FloatingBadge>
+            </div>
           </div>
           </HeroVisual>
         </div>
@@ -132,15 +130,15 @@ export default function HomePage() {
               <TiltCard className="h-full">
                 <Link
                   href={card.href}
-                  className="surface-raised surface-raised-lift group block h-full overflow-hidden rounded-2xl"
+                  className="group block h-full overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm transition duration-300 hover:shadow-xl"
                 >
-                  <div className="frame-recessed overflow-hidden [transform:translateZ(24px)]">
+                  <div className="overflow-hidden [transform:translateZ(24px)]">
                     <Image
                       src={card.image}
                       alt={card.alt}
                       width={880}
                       height={560}
-                      className="aspect-[11/7] w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      className="aspect-[11/7] w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-6 [transform:translateZ(16px)]">
@@ -180,7 +178,7 @@ export default function HomePage() {
               <li key={subject}>
                 <Link
                   href="/academic-learning#subjects"
-                  className="keycap group block h-full rounded-xl px-4 py-3"
+                  className="group block h-full rounded-xl border border-navy-100 bg-white px-4 py-3 transition duration-300 hover:-translate-y-0.5 hover:border-gold-400 hover:shadow-md focus-visible:border-gold-400"
                 >
                   <span className="flex items-center justify-between gap-2 text-sm font-semibold text-navy-900">
                     {subject}
@@ -206,7 +204,7 @@ export default function HomePage() {
       <Section>
         <div className="grid gap-10 lg:grid-cols-2">
           <Reveal>
-            <Card className="surface-raised-lift h-full">
+            <Card className="h-full transition duration-300 hover:shadow-lg">
               <CardContent>
                 <h2 className="flex items-center gap-2 text-xl font-bold text-navy-900">
                   <MonitorPlay className="h-6 w-6 text-gold-600" aria-hidden />
@@ -228,7 +226,7 @@ export default function HomePage() {
           </Reveal>
 
           <Reveal delay={60}>
-            <Card className="surface-raised-lift h-full">
+            <Card className="h-full transition duration-300 hover:shadow-lg">
               <CardContent>
                 <h2 className="text-xl font-bold text-navy-900">
                   Life skills we teach
@@ -274,7 +272,7 @@ export default function HomePage() {
             </ul>
           </Reveal>
           <Reveal delay={60}>
-            <Card className="surface-parchment">
+            <Card className="border-gold-200 bg-gold-50">
               <CardContent>
                 <h3 className="text-lg font-bold text-navy-900">
                   How enrolment works
@@ -297,7 +295,7 @@ export default function HomePage() {
       </Section>
 
       {/* Closing call to action */}
-      <section className="cta-band relative overflow-hidden">
+      <section className="relative overflow-hidden bg-navy-950">
         <CtaParticles />
         <Reveal className="relative mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-widest text-gold-400">
@@ -318,7 +316,7 @@ export default function HomePage() {
             <Button
               asChild
               size="lg"
-              className="btn-glass-tactile text-white"
+              className="bg-white/10 text-white hover:bg-white/20"
             >
               <a href={`tel:${CONTACT_PHONE}`}>Call {CONTACT_PHONE}</a>
             </Button>

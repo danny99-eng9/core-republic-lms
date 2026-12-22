@@ -28,14 +28,14 @@ export default function NotFound() {
           <Button
             asChild
             size="lg"
-            className="btn-glass-tactile text-white"
+            className="bg-white/10 text-white hover:bg-white/20"
           >
             <Link href="/programmes">Explore programmes</Link>
           </Button>
           <Button
             asChild
             size="lg"
-            className="btn-glass-tactile text-white"
+            className="bg-white/10 text-white hover:bg-white/20"
           >
             <Link href="/contact">Contact us</Link>
           </Button>
