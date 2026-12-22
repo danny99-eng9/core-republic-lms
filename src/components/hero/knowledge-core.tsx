@@ -136,7 +136,7 @@ export default function KnowledgeCore({
 }) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, typeof window !== "undefined" && window.innerWidth < 768 ? 1.25 : 1.5]}
       frameloop={active ? "always" : "never"}
       camera={{ position: [0, 0.4, 5.4], fov: 42 }}
       gl={{ antialias: true, alpha: true, powerPreference: "low-power" }}

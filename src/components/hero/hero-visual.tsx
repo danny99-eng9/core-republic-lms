@@ -9,8 +9,8 @@ import dynamic from "next/dynamic";
  *
  * - WebGL loads client-only (next/dynamic, ssr:false) behind a static
  *   SVG/CSS orbit fallback.
- * - Small screens (<768px) and prefers-reduced-motion keep the
- *   lightweight static/CSS fallback — no WebGL cost on low-end phones.
+ * - Phones get the same low-poly WebGL scene at a capped pixel ratio;
+ *   only prefers-reduced-motion keeps the static/CSS fallback.
  * - The render loop pauses when scrolled out of view or tab hidden.
  */
 
@@ -40,16 +40,11 @@ export function HeroVisual({ children }: { children: ReactNode }) {
   const [active, setActive] = useState(true);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setUseWebGL(desktop.matches && !reduced.matches);
+    const update = () => setUseWebGL(!reduced.matches);
     update();
-    desktop.addEventListener("change", update);
     reduced.addEventListener("change", update);
-    return () => {
-      desktop.removeEventListener("change", update);
-      reduced.removeEventListener("change", update);
-    };
+    return () => reduced.removeEventListener("change", update);
   }, []);
 
   useEffect(() => {

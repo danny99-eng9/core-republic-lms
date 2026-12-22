@@ -48,7 +48,7 @@ export default function HomePage() {
     <>
       {/* Hero */}
       <section
-        className="bg-navy-900"
+        className="overflow-x-clip bg-navy-900"
         style={{
           backgroundImage:
             "radial-gradient(ellipse 60% 50% at 85% 0%, rgba(215,161,43,0.14), transparent 60%)",
