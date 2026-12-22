@@ -60,12 +60,12 @@ function CoreScene({
       const targetX = pointerRef.current.y * -0.18;
       group.current.rotation.y += (targetY - group.current.rotation.y) * 0.045;
       group.current.rotation.x += (targetX - group.current.rotation.x) * 0.045;
-      group.current.position.y = 0.38 + Math.sin(t * 0.7) * 0.045;
+      group.current.position.y = 0.62 + Math.sin(t * 0.7) * 0.045;
     }
   });
 
   return (
-    <group ref={group} position={[0.6, 0.38, 0]}>
+    <group ref={group} position={[1.05, 0.62, 0]}>
       <ambientLight intensity={0.85} />
       <directionalLight position={[4, 3, 5]} intensity={1.6} />
       <directionalLight position={[-5, -2, -3]} intensity={0.5} color={GOLD} />
@@ -74,7 +74,7 @@ function CoreScene({
       {/* Matte navy core */}
       <mesh ref={core}>
         <icosahedronGeometry args={[1.12, 2]} />
-        <meshStandardMaterial color={NAVY_LIGHT} emissive="#0b2547" emissiveIntensity={0.55} roughness={0.5} metalness={0.3} flatShading />
+        <meshStandardMaterial color="#24508c" emissive="#12315e" emissiveIntensity={0.85} roughness={0.5} metalness={0.3} flatShading />
       </mesh>
       {/* Gold wireframe shell */}
       <mesh geometry={wireframe}>
