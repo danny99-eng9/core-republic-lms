@@ -36,7 +36,7 @@ export default async function CoursesPage() {
       />
       <Section>
         {courses.length === 0 ? (
-          <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-navy-200 bg-mist px-6 py-12 text-center">
+          <div className="surface-recessed mx-auto max-w-xl rounded-2xl border-dashed px-6 py-12 text-center">
             <h2 className="text-lg font-semibold text-navy-900">
               New courses are being added
             </h2>

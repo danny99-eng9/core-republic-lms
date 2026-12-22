@@ -35,12 +35,12 @@ export function EnrolmentStepper({
       {/* Track + scroll-linked progress line */}
       <span
         aria-hidden
-        className="absolute bottom-3 left-[13px] top-3 w-0.5 rounded bg-gold-200"
+        className="rail-recessed absolute bottom-3 left-[12px] top-3 w-1 rounded-full"
       />
       <motion.span
         aria-hidden
         style={{ scaleY: reducedMotion ? 1 : scaleY }}
-        className="absolute bottom-3 left-[13px] top-3 w-0.5 origin-top rounded bg-gold-500"
+        className="rail-fill absolute bottom-3 left-[12px] top-3 w-1 origin-top rounded-full"
       />
       {steps.map(([title, text], i) => (
         <motion.li
@@ -53,17 +53,22 @@ export function EnrolmentStepper({
         >
           <motion.span
             aria-hidden
-            initial={reducedMotion ? false : { scale: 0.6 }}
-            whileInView={{ scale: 1 }}
+            initial={
+              reducedMotion
+                ? false
+                : { scale: 0.6, filter: "brightness(0.8) saturate(0.5)" }
+            }
+            whileInView={{
+              scale: 1,
+              filter: "brightness(1.06) saturate(1.12)",
+            }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{
-              duration: 0.3,
-              delay: i * 0.12,
-              type: "spring",
-              stiffness: 260,
-              damping: 16,
+              delay: i * 0.18,
+              scale: { type: "spring", stiffness: 260, damping: 16 },
+              filter: { duration: 0.45, ease: "easeOut" },
             }}
-            className="z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-500 text-sm font-bold text-navy-950 ring-4 ring-gold-50"
+            className="medallion z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-navy-950"
           >
             {i + 1}
           </motion.span>

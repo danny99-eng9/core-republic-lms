@@ -21,7 +21,7 @@ function FieldError({ errors, name }: { errors?: Record<string, string[]>; name:
 }
 
 const selectClass =
-  "flex h-11 w-full rounded-lg border border-navy-100 bg-white px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500";
+  "surface-recessed flex h-11 w-full rounded-lg px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500";
 
 export function RegisterForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(

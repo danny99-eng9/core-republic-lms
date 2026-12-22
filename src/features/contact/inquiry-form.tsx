@@ -68,7 +68,7 @@ export function InquiryForm() {
   }
 
   const selectClass =
-    "flex h-11 w-full rounded-lg border border-navy-100 bg-white px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500";
+    "surface-recessed flex h-11 w-full rounded-lg px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500";
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-5">
@@ -134,7 +134,7 @@ export function InquiryForm() {
       {handoff ? (
         <p
           role="status"
-          className="rounded-lg border border-gold-200 bg-gold-50 px-4 py-3 text-sm text-ink/85"
+          className="surface-recessed rounded-lg px-4 py-3 text-sm text-ink/85"
         >
           {handoff}
         </p>

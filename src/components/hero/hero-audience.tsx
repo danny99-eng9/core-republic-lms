@@ -47,7 +47,7 @@ export function HeroAudience() {
       <div
         role="tablist"
         aria-label="Choose your audience"
-        className="inline-flex rounded-full border border-white/20 bg-white/5 p-1"
+        className="surface-recessed-dark inline-flex rounded-full p-1"
       >
         {(
           [
@@ -61,13 +61,21 @@ export function HeroAudience() {
             aria-selected={audience === value}
             onClick={() => setAudience(value)}
             className={cn(
-              "rounded-full px-4 py-1.5 text-sm font-medium transition",
+              "relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
               audience === value
-                ? "bg-gold-500 text-navy-950"
+                ? "font-semibold text-navy-950"
                 : "text-white/75 hover:text-white"
             )}
           >
-            {label}
+            {audience === value ? (
+              <motion.span
+                layoutId="audience-thumb"
+                aria-hidden
+                transition={{ type: "spring", stiffness: 420, damping: 34, mass: 0.7 }}
+                className="thumb-gold absolute inset-0 rounded-full"
+              />
+            ) : null}
+            <span className="relative z-10">{label}</span>
           </button>
         ))}
       </div>
@@ -82,13 +90,13 @@ export function HeroAudience() {
         >
           <p className="mt-5 max-w-xl text-lg text-white/80">{copy.subcopy}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild variant="gold" size="lg">
+            <Button asChild variant="gold" size="lg" className="shimmer-once">
               <Link href="/register">{copy.primary}</Link>
             </Button>
             <Button
               asChild
               size="lg"
-              className="bg-white/10 text-white hover:bg-white/20"
+              className="btn-glass-tactile text-white"
             >
               <Link href={copy.secondaryHref}>{copy.secondary}</Link>
             </Button>

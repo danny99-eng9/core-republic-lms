@@ -61,6 +61,8 @@ export function TiltCard({
 
   return (
     <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ type: "spring", stiffness: 320, damping: 24, mass: 0.6 }}
       className={cn("relative [perspective:900px]", className)}
       onPointerMove={(event) => {
         const rect = event.currentTarget.getBoundingClientRect();

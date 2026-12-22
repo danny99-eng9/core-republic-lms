@@ -16,7 +16,7 @@ export function TutorGrid({ tutors }: { tutors: TutorProfile[] }) {
       {tutors.map((tutor) => (
         <Card
           key={tutor.name}
-          className="transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+          className="surface-raised-lift hover:-translate-y-1"
         >
           <CardContent>
             {tutor.photo ? (
@@ -30,7 +30,7 @@ export function TutorGrid({ tutors }: { tutors: TutorProfile[] }) {
             ) : (
               <span
                 aria-hidden
-                className="flex h-20 w-20 items-center justify-center rounded-full bg-navy-900 text-gold-400 ring-2 ring-gold-200"
+                className="shield-badge flex h-20 w-20 items-center justify-center rounded-full text-gold-400 ring-2 ring-gold-200"
               >
                 <GraduationCap className="h-9 w-9" />
               </span>
@@ -45,7 +45,7 @@ export function TutorGrid({ tutors }: { tutors: TutorProfile[] }) {
               {tutor.subjects.map((subject) => (
                 <li
                   key={subject}
-                  className="rounded-full bg-mist px-2.5 py-1 text-xs font-medium text-navy-900"
+                  className="surface-recessed rounded-full px-2.5 py-1 text-xs font-medium text-navy-900"
                 >
                   {subject}
                 </li>

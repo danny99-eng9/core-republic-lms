@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { LOGO_PATH, BRAND_NAME } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
+import { MotionProvider } from "@/components/motion/motion-provider";
 
 /**
  * Static placeholder shown while the session-aware header streams in.
@@ -16,7 +17,7 @@ function HeaderFallback() {
     <div aria-hidden className="border-b border-navy-100 bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <Link href="/" tabIndex={-1} className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-navy-900">
+          <span className="shield-badge flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg">
             <Image
               src={LOGO_PATH}
               alt="CORE REPUBLIC logo"
@@ -51,12 +52,12 @@ function HeaderFallback() {
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <MotionProvider>
       <Suspense fallback={<HeaderFallback />}>
         <SiteHeader />
       </Suspense>
       <main className="flex-1">{children}</main>
       <SiteFooter />
-    </>
+    </MotionProvider>
   );
 }

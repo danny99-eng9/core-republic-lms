@@ -127,14 +127,17 @@ export default async function CourseDetailsPage({
           </div>
 
           <aside>
-            <Card className="border-gold-200 bg-gold-50 lg:sticky lg:top-24">
+            <Card className="surface-parchment lg:sticky lg:top-24">
               <CardContent>
                 <h2 className="text-base font-bold text-navy-900">
                   Course details
                 </h2>
                 <dl className="mt-4 space-y-4">
                   {facts.map(([label, value]) => (
-                    <div key={label}>
+                    <div
+                      key={label}
+                      className="surface-recessed rounded-xl px-3.5 py-2.5"
+                    >
                       <dt className="text-xs font-semibold uppercase tracking-wider text-gold-700">
                         {label}
                       </dt>
