@@ -10,7 +10,9 @@ import {
 } from "lucide-react";
 import {
   SITE_IMAGES,
+  BRAND_HEADLINE,
   BRAND_TAGLINE,
+  HERO_TAG,
   CONTACT_PHONE_INTL,
   CONTACT_PHONE_TEL,
 } from "@/lib/brand";
@@ -97,7 +99,7 @@ const PROGRAMME_CARDS = [
 export default function HomePage() {
   return (
     <>
-      {/* Hero: audience phrase first, initial brand phrase below it */}
+      {/* Hero: HERO_TAG at top, audience phrase below it */}
       <section
         className="overflow-x-clip bg-navy-900"
         style={{
@@ -107,8 +109,8 @@ export default function HomePage() {
       >
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-24">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-gold-400">
-              {BRAND_TAGLINE}
+            <p className="text-base font-semibold tracking-wide text-gold-400">
+              {HERO_TAG}
             </p>
             <div className="mt-6">
               <HeroAudience />
@@ -533,7 +535,10 @@ export default function HomePage() {
       {/* Why choose us */}
       <Section>
         <Reveal>
-          <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+          <p className="text-xl font-bold text-gold-600 sm:text-2xl">
+            {BRAND_HEADLINE}
+          </p>
+          <h2 className="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">
             Why choose CORE REPUBLIC?
           </h2>
           <p className="mt-3 max-w-2xl text-ink/70">

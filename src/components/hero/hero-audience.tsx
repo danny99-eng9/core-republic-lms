@@ -4,14 +4,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
-import { BRAND_HEADLINE, CONTACT_PHONE_INTL, CONTACT_PHONE_TEL } from "@/lib/brand";
+import { CONTACT_PHONE_INTL, CONTACT_PHONE_TEL } from "@/lib/brand";
 import { assessmentWhatsappLink } from "@/lib/contact-config";
 import { cn } from "@/lib/utils";
 
 /**
  * Hero audience toggle: Kids & Teens / Adults & Professionals.
- * The main phrase speaks to the chosen audience; the initial brand
- * phrase ("Learn. Develop. Grow. Transform.") sits directly below it.
+ * The main phrase speaks to the chosen audience. The hero top tag is
+ * HERO_TAG; "Learn. Develop. Grow. Transform." lives in the homepage
+ * "Why choose CORE REPUBLIC?" section (owner direction, 30 Dec 2026).
  * CTAs per owner direction: Explore courses + Book an assessment.
  */
 
@@ -88,9 +89,6 @@ export function HeroAudience() {
           <h1 className="mt-5 text-4xl font-bold leading-tight text-white sm:text-5xl">
             {copy.headline}
           </h1>
-          <p className="mt-4 text-xl font-semibold text-gold-400">
-            {BRAND_HEADLINE}
-          </p>
           <p className="mt-4 max-w-xl text-lg text-white/80">{copy.subcopy}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild variant="gold" size="lg">

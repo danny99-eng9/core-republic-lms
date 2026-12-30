@@ -8,6 +8,9 @@ export const BRAND_NAME = "CORE REPUBLIC";
 export const BRAND_TAGLINE =
   "Developing People. Building Capacity. Transforming Futures.";
 export const BRAND_HEADLINE = "Learn. Develop. Grow. Transform.";
+/** Hero top tag (owner direction, 30 Dec 2026). */
+export const HERO_TAG =
+  "Start Learning Today. Build Skills. Unlock Your Future.";
 export const CONTACT_PHONE = "08104340258";
 /** Same published number with Nigeria's international dialling code. */
 export const CONTACT_PHONE_INTL = "+234 810 434 0258";
