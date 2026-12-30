@@ -4,10 +4,19 @@ import { Clock, Mail, MessageCircle, Phone } from "lucide-react";
 import { PageHero, Section } from "@/components/layout/page-hero";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CONTACT_CONFIG, whatsappLink } from "@/lib/contact-config";
+import {
+  CONTACT_CONFIG,
+  assessmentWhatsappLink,
+} from "@/lib/contact-config";
+import { CONTACT_PHONE_INTL, CONTACT_PHONE_TEL } from "@/lib/brand";
+import { AssessmentCta } from "@/components/layout/assessment-cta";
 import { InquiryForm } from "@/features/contact/inquiry-form";
 
-export const metadata: Metadata = { title: "Contact" };
+export const metadata: Metadata = {
+  title: "Contact & Book a Free Assessment",
+  description:
+    "Book a free CORE REPUBLIC assessment & diagnostic test, or contact us about programmes, fees and enrolment. Call or WhatsApp +234 810 434 0258.",
+};
 
 export default function ContactPage() {
   const { phone, email, operatingHours, whatsappEnabled } = CONTACT_CONFIG;
@@ -16,9 +25,12 @@ export default function ContactPage() {
     <>
       <PageHero
         title="Contact CORE REPUBLIC"
-        intro="We are happy to answer questions about programmes, enrolment and classes."
+        intro="Book a free assessment & diagnostic test — one of our specialities — or ask us about programmes, fees and enrolment. For fees and more details, contact us on +234 810 434 0258."
       />
       <Section>
+        <div id="assessment" className="mb-10 scroll-mt-24">
+          <AssessmentCta />
+        </div>
         <div className="grid gap-6 md:grid-cols-2">
           <Card>
             <CardContent>
@@ -28,11 +40,15 @@ export default function ContactPage() {
                 Speak directly with the CORE REPUBLIC team.
               </p>
               <a
-                href={`tel:${phone}`}
+                href={`tel:${CONTACT_PHONE_TEL}`}
                 className="mt-3 block text-2xl font-bold text-navy-900"
               >
-                {phone}
+                {CONTACT_PHONE_INTL}
               </a>
+              <p className="mt-1 text-sm text-ink/60">
+                Within Nigeria: {phone}. For fees and more details, call or
+                WhatsApp this number.
+              </p>
               {operatingHours ? (
                 <p className="mt-3 flex items-center gap-2 text-sm text-ink/70">
                   <Clock className="h-4 w-4 text-gold-600" aria-hidden />
@@ -50,14 +66,12 @@ export default function ContactPage() {
               {whatsappEnabled ? (
                 <Button asChild variant="outline" className="mt-5">
                   <a
-                    href={whatsappLink(
-                      "Hello CORE REPUBLIC, I have a question about your programmes."
-                    )}
+                    href={assessmentWhatsappLink()}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden />
-                    Chat on WhatsApp
+                    Book a free assessment on WhatsApp
                   </a>
                 </Button>
               ) : null}

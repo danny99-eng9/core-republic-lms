@@ -3,7 +3,11 @@ import { PageHero, Section } from "@/components/layout/page-hero";
 import { SITE_IMAGES } from "@/lib/brand";
 import { BRAND_TAGLINE } from "@/lib/brand";
 
-export const metadata: Metadata = { title: "About CORE REPUBLIC" };
+export const metadata: Metadata = {
+  title: "About CORE REPUBLIC",
+  description:
+    "CORE REPUBLIC helps children excel in school and build skills for the future, and adults build career-ready skills. U.S., UK, Canadian, Nigerian and other curricula; free assessment & diagnostic test. Learn. Develop. Grow. Transform.",
+};
 
 export default function AboutPage() {
   return (
@@ -29,7 +33,10 @@ export default function AboutPage() {
           </p>
           <h2 className="pt-4 text-xl font-bold text-navy-900">What we teach</h2>
           <ul className="list-disc space-y-2 pl-6">
-            <li>Primary and secondary academic education</li>
+            <li>Primary and secondary academic education (U.S., UK, Canadian, Nigerian and other curricula)</li>
+            <li>Special exam preparation — IGCSE, GCSE, A-Levels, 11+, SAT, ACT, AP, WAEC, NECO, JAMB</li>
+            <li>African languages: Yoruba, Igbo and Hausa</li>
+            <li>Free assessment &amp; diagnostic testing — one of our specialities</li>
             <li>University-level academic support</li>
             <li>Professional development</li>
             <li>Technology and digital skills training</li>

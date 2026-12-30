@@ -6,17 +6,22 @@ export const PROGRAMME_LINKS = [
   {
     href: "/academic-learning",
     label: "Academic Learning",
-    description: "Primary, secondary and university subjects",
+    description: "Children & teens: school subjects, African languages, exams",
+  },
+  {
+    href: "/academic-learning#languages",
+    label: "Nigerian Languages",
+    description: "Igbo, Yoruba & Hausa — special emphasis, home & diaspora",
   },
   {
     href: "/technology-skills",
     label: "Technology Skills",
-    description: "Coding, AI, robotics and digital literacy",
+    description: "Children, teens & adults: coding, AI, robotics, digital skills",
   },
   {
     href: "/professional-development",
     label: "Professional Development",
-    description: "Career and life skills for adults",
+    description: "Adults & professionals: career and life skills",
   },
   {
     href: "/courses",
@@ -24,6 +29,11 @@ export const PROGRAMME_LINKS = [
     description: "Courses currently open for enrolment",
   },
 ] as const;
+
+export const ASSESSMENT_LINK = {
+  href: "/contact#assessment",
+  label: "Book a free assessment",
+} as const;
 
 export const NAV_LINKS = [
   { href: "/about", label: "About" },

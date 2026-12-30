@@ -1,17 +1,24 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero, Section } from "@/components/layout/page-hero";
 import { SITE_IMAGES } from "@/lib/brand";
 import { CheckCircle2 } from "lucide-react";
 import { LIFE_SKILLS } from "@/lib/content";
+import { AssessmentCta } from "@/components/layout/assessment-cta";
+import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = { title: "Professional Development" };
+export const metadata: Metadata = {
+  title: "Professional Development & Life Skills",
+  description:
+    "Public speaking, leadership, communication, critical thinking, creative writing, study skills and problem-solving for adults, professionals and young learners. Free assessment & diagnostic test.",
+};
 
 export default function ProfessionalDevelopmentPage() {
   return (
     <>
       <PageHero
         title="Professional development"
-        intro="Skills that build confident communicators and capable leaders — for students preparing for the future and professionals investing in their growth."
+        intro="Skills that build confident communicators and capable leaders — for adults and working professionals, university students, and young learners developing life skills."
         image={SITE_IMAGES.professional}
         imageAlt="A CORE REPUBLIC tutor delivering an online lesson from her desk"
       />
@@ -27,11 +34,40 @@ export default function ProfessionalDevelopmentPage() {
             </li>
           ))}
         </ul>
-        <p className="mt-8 max-w-3xl text-ink/75">
-          Professional development at CORE REPUBLIC is practical and
-          personalised, with one-on-one and group options. Create an account
-          to register your interest and see open programmes.
-        </p>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-navy-100 px-6 py-5">
+            <h2 className="font-bold text-navy-900">For adults &amp; professionals</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/75">
+              Practical, personalised development — one-on-one or in small
+              groups — for leadership, communication and career growth.
+            </p>
+            <Button asChild variant="outline" size="sm" className="mt-4">
+              <Link href="/programmes#adults">Adult programmes</Link>
+            </Button>
+          </div>
+          <div className="rounded-2xl border border-navy-100 px-6 py-5">
+            <h2 className="font-bold text-navy-900">Life skills for young learners</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/75">
+              Public speaking, creative writing, study skills and critical
+              thinking for children and teenagers, alongside their academic
+              learning.
+            </p>
+            <Button asChild variant="outline" size="sm" className="mt-4">
+              <Link href="/programmes#children">Children&apos;s programmes</Link>
+            </Button>
+          </div>
+        </div>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild variant="gold">
+            <Link href="/register">Register</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/courses">Explore courses</Link>
+          </Button>
+        </div>
+        <div className="mt-10">
+          <AssessmentCta compact />
+        </div>
       </Section>
     </>
   );

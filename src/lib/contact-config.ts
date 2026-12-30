@@ -25,3 +25,10 @@ export function whatsappLink(message?: string): string {
   const base = `https://wa.me/${international}`;
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
+
+/** Prefilled WhatsApp handoff for booking an assessment / diagnostic test. */
+export function assessmentWhatsappLink(): string {
+  return whatsappLink(
+    "Hello CORE REPUBLIC, I would like to book an assessment / diagnostic test. Please tell me the next steps."
+  );
+}

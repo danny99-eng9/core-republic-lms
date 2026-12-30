@@ -4,8 +4,13 @@ import { PageHero, Section } from "@/components/layout/page-hero";
 import { Button } from "@/components/ui/button";
 import { TUTORS } from "@/lib/tutors";
 import { TutorGrid } from "@/features/tutors/tutor-grid";
+import { AssessmentCta } from "@/components/layout/assessment-cta";
 
-export const metadata: Metadata = { title: "Tutors & Instructors" };
+export const metadata: Metadata = {
+  title: "Tutors & Instructors",
+  description:
+    "Experienced and professional CORE REPUBLIC tutors, verified by our administration team. Tutor profiles are being added as more teachers join. Book a free assessment & diagnostic test.",
+};
 
 export default function TutorsPage() {
   return (
@@ -29,8 +34,15 @@ export default function TutorsPage() {
             tutors appear inside your dashboard with your classes.
           </p>
           <p>
-            Interested in learning with us? Create an account and our team
-            will match you with the right tutor for your goals.
+            We are a growing team, so full tutor profiles — photographs,
+            qualifications, experience and specialisations — are being added
+            here as more teachers join us. Credibility matters to us, and we
+            would rather publish real profiles than fill this page for show.
+          </p>
+          <p>
+            Interested in learning with us? Book a free assessment &amp;
+            diagnostic test, or create an account, and our team will match you
+            with the right tutor for your goals.
           </p>
           <Button asChild variant="gold">
             <Link href="/register">Create your account</Link>
@@ -38,6 +50,9 @@ export default function TutorsPage() {
         </div>
         {/* Real profiles appear here once added in src/lib/tutors.ts. */}
         <TutorGrid tutors={TUTORS} />
+        <div className="mt-10">
+          <AssessmentCta compact />
+        </div>
       </Section>
     </>
   );

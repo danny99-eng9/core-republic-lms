@@ -5,7 +5,7 @@ import { getUserContext, homePathFor } from "@/lib/auth/session";
 import { Button } from "@/components/ui/button";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { ProgrammesDropdown } from "@/components/layout/programmes-dropdown";
-import { NAV_LINKS } from "@/components/layout/nav-items";
+import { ASSESSMENT_LINK, NAV_LINKS } from "@/components/layout/nav-items";
 
 export async function SiteHeader() {
   const ctx = await getUserContext();
@@ -40,6 +40,12 @@ export async function SiteHeader() {
             About
           </Link>
           <ProgrammesDropdown />
+          <Link
+            href={ASSESSMENT_LINK.href}
+            className="text-sm font-semibold text-gold-700 transition hover:text-navy-900"
+          >
+            {ASSESSMENT_LINK.label}
+          </Link>
           {NAV_LINKS.filter((item) => item.href !== "/about").map((item) => (
             <Link
               key={item.href}
@@ -67,7 +73,7 @@ export async function SiteHeader() {
                 asChild
                 variant="ghost"
                 size="sm"
-                className="hidden lg:inline-flex"
+                className="hidden sm:inline-flex"
               >
                 <Link href="/login">Log in</Link>
               </Button>

@@ -1,6 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LOGO_PATH, BRAND_TAGLINE, CONTACT_PHONE, FLYER_TAGLINE } from "@/lib/brand";
+import {
+  LOGO_PATH,
+  BRAND_TAGLINE,
+  CONTACT_PHONE_INTL,
+  CONTACT_PHONE_TEL,
+  FLYER_TAGLINE,
+} from "@/lib/brand";
+import { assessmentWhatsappLink } from "@/lib/contact-config";
 import { CopyrightYear } from "@/components/layout/copyright-year";
 
 export function SiteFooter() {
@@ -24,9 +31,10 @@ export function SiteFooter() {
           <p className="mt-4 max-w-sm text-sm text-white/70">{BRAND_TAGLINE}</p>
           <p className="mt-4 text-sm">
             Contact us:{" "}
-            <a href={`tel:${CONTACT_PHONE}`} className="font-semibold text-gold-300">
-              {CONTACT_PHONE}
-            </a>
+            <a href={`tel:${CONTACT_PHONE_TEL}`} className="font-semibold text-gold-300">
+              {CONTACT_PHONE_INTL}
+            </a>{" "}
+            (call or WhatsApp)
           </p>
         </div>
 
@@ -52,7 +60,19 @@ export function SiteFooter() {
             <li><Link href="/tutors" className="hover:text-white">Tutors & instructors</Link></li>
             <li><Link href="/faq" className="hover:text-white">Frequently asked questions</Link></li>
             <li><Link href="/contact" className="hover:text-white">Contact</Link></li>
-            <li><Link href="/register" className="hover:text-white">Create an account</Link></li>
+            <li><Link href="/contact#assessment" className="hover:text-white">Book a free assessment</Link></li>
+            <li><Link href="/register" className="hover:text-white">Register</Link></li>
+            <li><Link href="/login" className="hover:text-white">Log in</Link></li>
+            <li>
+              <a
+                href={assessmentWhatsappLink()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white"
+              >
+                WhatsApp us
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { NAV_LINKS, PROGRAMME_LINKS } from "@/components/layout/nav-items";
+import { ASSESSMENT_LINK, NAV_LINKS, PROGRAMME_LINKS } from "@/components/layout/nav-items";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -108,6 +108,13 @@ export function MobileMenu({
                 </Link>
               ))}
             </div>
+            <Link
+              href={ASSESSMENT_LINK.href}
+              onClick={() => setOpen(false)}
+              className="mt-3 block rounded-lg bg-gold-50 px-3 py-2.5 text-base font-semibold text-gold-700"
+            >
+              {ASSESSMENT_LINK.label}
+            </Link>
             <div className="mt-4 flex gap-3 border-t border-navy-100 pt-4">
               {dashboardHref ? (
                 <Button asChild size="lg" className="flex-1">

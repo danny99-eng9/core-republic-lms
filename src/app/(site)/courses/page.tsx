@@ -6,7 +6,11 @@ import { createClient } from "@/lib/supabase/server";
 import type { PublicCourse } from "@/lib/courses";
 import { CourseCatalogue } from "@/features/courses/course-catalogue";
 
-export const metadata: Metadata = { title: "Course Catalogue" };
+export const metadata: Metadata = {
+  title: "Course Catalogue — Explore Courses",
+  description:
+    "Explore CORE REPUBLIC courses for children, teenagers, adults and professionals. Book a free assessment & diagnostic test; for fees and more details contact +234 810 434 0258.",
+};
 export const instant = false;
 
 async function getPublicCourses(): Promise<PublicCourse[]> {
@@ -32,7 +36,7 @@ export default async function CoursesPage() {
     <>
       <PageHero
         title="Course catalogue"
-        intro="Courses currently open at CORE REPUBLIC. Create an account to enrol — our team reviews every registration."
+        intro="Courses currently open at CORE REPUBLIC for children & teenagers and adults & professionals. Explore first, book a free assessment & diagnostic test, then register to enrol. For fees and more details, contact us on +234 810 434 0258."
       />
       <Section>
         {courses.length === 0 ? (
@@ -42,12 +46,22 @@ export default async function CoursesPage() {
             </h2>
             <p className="mt-2 text-sm text-ink/70">
               The catalogue is managed by the CORE REPUBLIC team and new
-              classes open regularly. Create your account now so you are ready
-              to enrol as soon as your course opens.
+              classes open regularly. Meanwhile, explore our programmes,
+              book a free assessment &amp; diagnostic test, or create your
+              account so you are ready to enrol as soon as your course opens.
+              For fees and more details, call or WhatsApp +234 810 434 0258.
             </p>
-            <Button asChild variant="gold" className="mt-6">
-              <Link href="/register">Create your account</Link>
-            </Button>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button asChild variant="gold">
+                <Link href="/programmes">Explore programmes</Link>
+              </Button>
+              <Button asChild variant="outline" className="bg-white">
+                <Link href="/contact#assessment">Book a free assessment</Link>
+              </Button>
+              <Button asChild variant="outline" className="bg-white">
+                <Link href="/register">Register</Link>
+              </Button>
+            </div>
           </div>
         ) : (
           <CourseCatalogue courses={courses} />

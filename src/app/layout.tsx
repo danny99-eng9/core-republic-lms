@@ -15,10 +15,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "CORE REPUBLIC Learning Platform",
+    default:
+      "CORE REPUBLIC — Helping Children Excel in School and Build Skills for the Future",
     template: "%s | CORE REPUBLIC",
   },
-  description: `CORE REPUBLIC — ${BRAND_TAGLINE} Academic learning, technology skills and professional development for learners of every age.`,
+  description: `CORE REPUBLIC — ${BRAND_TAGLINE} Live online academic learning, African languages, exam preparation (IGCSE, GCSE, A-Levels, SAT, ACT), technology skills and professional development for children, teenagers, adults and professionals. Free assessment & diagnostic test.`,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

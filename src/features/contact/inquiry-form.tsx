@@ -106,7 +106,9 @@ export function InquiryForm() {
       <div>
         <Label htmlFor="inquiry-topic">Topic</Label>
         <select id="inquiry-topic" name="topic" className={`${selectClass} mt-1`}>
+          <option>Book a free assessment &amp; diagnostic test</option>
           <option>General enquiry</option>
+          <option>Fees &amp; programme details</option>
           <option>Academic Learning</option>
           <option>Technology Skills</option>
           <option>Professional Development</option>

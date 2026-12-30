@@ -9,6 +9,9 @@ export const BRAND_TAGLINE =
   "Developing People. Building Capacity. Transforming Futures.";
 export const BRAND_HEADLINE = "Learn. Develop. Grow. Transform.";
 export const CONTACT_PHONE = "08104340258";
+/** Same published number with Nigeria's international dialling code. */
+export const CONTACT_PHONE_INTL = "+234 810 434 0258";
+export const CONTACT_PHONE_TEL = "+2348104340258";
 export const FLYER_TAGLINE = "Shaping Minds. Building Futures. Achieving Excellence.";
 
 /** Warm photography used across the public website (public/images/). */
