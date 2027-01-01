@@ -39,4 +39,26 @@ export const TUTORS: TutorProfile[] = [
     photo: "/images/olusola-onyenekan.jpg",
     featured: true,
   },
+  {
+    name: "Naomi Ojeagbase Omolegho",
+    headline:
+      "An Accomplished Educator | Mathematics & Science Specialist | Early Childhood Learning Coach",
+    credentials:
+      "Early childhood & foundational learning · Mathematics and science",
+    subjects: [
+      "Mathematics",
+      "Phonics",
+      "Learning-to-Read",
+      "Biology",
+      "Chemistry",
+    ],
+    bio: [
+      "A dedicated and passionate educator with a strong commitment to nurturing young minds and laying a solid foundation for lifelong learning.",
+      "Naomi is passionate about helping children discover their abilities, develop essential academic skills, and build confidence in their learning journey. She specialises in Mathematics, Phonics, Learning-to-Read, Biology, and Chemistry, with a focus on making learning engaging, accessible, and impactful.",
+      "Her teaching approach is interactive, engaging, and learner-centred, incorporating age-appropriate activities and practical strategies that make learning enjoyable, meaningful, and effective. She creates a supportive learning environment where every child is encouraged to explore, ask questions, think critically, express themselves, and reach their full academic potential.",
+      "Her passion extends beyond classroom instruction; she is deeply committed to inspiring young learners, building capacity, strengthening foundational knowledge, and shaping brighter futures through quality education.",
+    ],
+    photo: "/images/naomi-ojeagbase-omolegho.jpg",
+    featured: true,
+  },
 ];

@@ -9,7 +9,7 @@ import { AssessmentCta } from "@/components/layout/assessment-cta";
 export const metadata: Metadata = {
   title: "Tutors & Instructors",
   description:
-    "Meet Mr. Olusola Onyenekan, CEO of CORE Republic — English Language Specialist, Public Speaking & Writing Coach — and our experienced, admin-verified tutors. More profiles are being added as teachers join. Book a free assessment & diagnostic test.",
+    "Meet Mr. Olusola Onyenekan, CEO of CORE Republic, and Naomi Ojeagbase Omolegho, Mathematics & Science Specialist — plus our experienced, admin-verified tutors. More profiles are being added as teachers join. Book a free assessment & diagnostic test.",
 };
 
 export default function TutorsPage() {
