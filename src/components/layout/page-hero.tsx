@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Scene, type SceneTone } from "@/components/motion/scene";
 
 export function PageHero({
   title,
@@ -55,39 +54,13 @@ export function PageHero({
 export function Section({
   children,
   muted = false,
-  flow = false,
-  plain = false,
-  from,
-  to,
 }: {
   children: React.ReactNode;
   muted?: boolean;
-  /** Opt into the scroll-scrubbed scene flow (homepage / tutors / FAQ). */
-  flow?: boolean;
-  /** Background interpolation only (around sticky children). */
-  plain?: boolean;
-  from?: SceneTone;
-  to?: SceneTone;
 }) {
-  const tone: SceneTone = muted ? "mist" : "white";
-  if (!flow) {
-    return (
-      <section className={muted ? "bg-mist" : "bg-white"}>
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          {children}
-        </div>
-      </section>
-    );
-  }
   return (
-    <Scene
-      tone={tone}
-      from={from}
-      to={to}
-      plain={plain}
-      innerClassName="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
-    >
-      {children}
-    </Scene>
+    <section className={muted ? "bg-mist" : "bg-white"}>
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">{children}</div>
+    </section>
   );
 }

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import type { TutorProfile } from "@/lib/tutors";
 
-export function initials(name: string): string {
+function initials(name: string): string {
   return name
     .replace(/^(Mr|Mrs|Miss|Ms|Dr)\.?\s+/i, "")
     .split(/\s+/)
@@ -19,7 +19,7 @@ export function initials(name: string): string {
  * missing (e.g. not yet uploaded to the repo), no broken-image icon
  * is ever shown.
  */
-export function TutorPhoto({
+function TutorPhoto({
   tutor,
   className,
   width,
@@ -53,7 +53,7 @@ export function TutorPhoto({
   );
 }
 
-export function SubjectChips({ subjects }: { subjects: string[] }) {
+function SubjectChips({ subjects }: { subjects: string[] }) {
   return (
     <ul className="mt-3 flex flex-wrap gap-1.5">
       {subjects.map((subject) => (
@@ -68,7 +68,7 @@ export function SubjectChips({ subjects }: { subjects: string[] }) {
   );
 }
 
-export function FeaturedTutorCard({ tutor }: { tutor: TutorProfile }) {
+function FeaturedTutorCard({ tutor }: { tutor: TutorProfile }) {
   return (
     <Card className="overflow-hidden transition duration-300 hover:shadow-xl sm:col-span-2 lg:col-span-3">
       <div className="grid sm:grid-cols-[240px_1fr] lg:grid-cols-[300px_1fr]">

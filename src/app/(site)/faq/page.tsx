@@ -14,7 +14,7 @@ export default function FaqPage() {
   return (
     <>
       <PageHero title="Frequently asked questions" />
-      <Section flow from="navy" to="white">
+      <Section>
         <FaqAccordion items={FAQS} className="mx-auto max-w-3xl" />
         <div className="mx-auto mt-10 max-w-3xl">
           <AssessmentCta compact />
