@@ -61,4 +61,25 @@ export const TUTORS: TutorProfile[] = [
     photo: "/images/naomi-ojeagbase-omolegho.jpg",
     featured: true,
   },
+  {
+    name: "Joshua Ekedozie",
+    headline:
+      "Experienced Educator | French & English Language Specialist | Science & Medical Sciences Tutor",
+    credentials:
+      "Over five years of teaching experience · Fluent in English, French, and Hausa",
+    subjects: [
+      "French",
+      "English",
+      "Science",
+      "Medical Sciences",
+      "DELF Examination Preparation",
+    ],
+    bio: [
+      "An experienced and dedicated educator with over five years of teaching experience, specialising in French, English, Science, and Medical Sciences. He provides tailored instruction and academic support to learners across different age groups and academic levels, including medical, nursing, physiotherapy, and physiology students.",
+      "His teaching approach is interactive, practical, and student-centred, with a strong emphasis on simplifying complex concepts, developing language proficiency, and improving academic performance. He also supports learners preparing for DELF examinations and those seeking to strengthen their conversational, written, and spoken language skills.",
+      "Fluent in English, French, and Hausa, Joshua is passionate about making learning accessible, building student confidence, and equipping learners with the knowledge and skills needed to excel academically and professionally.",
+    ],
+    photo: "/images/joshua-ekedozie.jpg",
+    featured: true,
+  },
 ];
