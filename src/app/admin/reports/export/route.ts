@@ -1,14 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/guards";
 import { getPlatformReport } from "@/features/admin/report";
+import { csvSafeCell } from "@/lib/security";
 
 export const instant = false;
 
-function csvCell(value: string | number | null): string {
-  if (value == null) return "";
-  const text = String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-}
+const csvCell = csvSafeCell;
 
 /** Per-class report as a CSV download. Admin only. */
 export async function GET(): Promise<Response> {

@@ -152,7 +152,7 @@ export default async function StudentClassPage({
                     <p className="text-xs text-white/75">{formatSessionTime(next.starts_at)} (Nigerian time)</p>
                   </div>
                   <Button asChild variant="gold" size="sm">
-                    <a href={meetingUrl} target="_blank" rel="noreferrer">
+                    <a href={meetingUrl} target="_blank" rel="noopener noreferrer">
                       Join class
                     </a>
                   </Button>
@@ -170,7 +170,7 @@ export default async function StudentClassPage({
                     {meetingUrl ? (
                       <span className="ml-auto">
                         <Button asChild size="sm" variant="outline">
-                          <a href={meetingUrl} target="_blank" rel="noreferrer">
+                          <a href={meetingUrl} target="_blank" rel="noopener noreferrer">
                             Join
                           </a>
                         </Button>
@@ -243,7 +243,7 @@ export default async function StudentClassPage({
                           {m.kind === "file" ? (
                             m.signed_url ? (
                               <Button asChild size="sm" variant="gold">
-                                <a href={m.signed_url} target="_blank" rel="noreferrer">
+                                <a href={m.signed_url} target="_blank" rel="noopener noreferrer">
                                   Download
                                 </a>
                               </Button>
@@ -252,7 +252,7 @@ export default async function StudentClassPage({
                             )
                           ) : m.url ? (
                             <Button asChild size="sm" variant="gold">
-                              <a href={m.url} target="_blank" rel="noreferrer">
+                              <a href={m.url} target="_blank" rel="noopener noreferrer">
                                 {isRecordingLink(m.url) ? "Watch recording" : "Open"}
                               </a>
                             </Button>

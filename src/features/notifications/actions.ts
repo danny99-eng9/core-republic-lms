@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { safeInternalPath } from "@/lib/security";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireApproved } from "@/lib/auth/guards";
@@ -24,7 +25,7 @@ function str(formData: FormData, key: string): string {
 
 function back(formData: FormData): string {
   const value = str(formData, "back");
-  return value.startsWith("/") ? value : "/";
+  return safeInternalPath(value);
 }
 
 function backTo(formData: FormData, key: "notice" | "error", message: string): never {
@@ -192,7 +193,7 @@ export async function openNotificationAction(formData: FormData): Promise<void> 
     .select("link")
     .maybeSingle();
   const link = (data?.link as string | null) ?? null;
-  redirect(link && link.startsWith("/") ? link : back(formData));
+  redirect(safeInternalPath(link, back(formData)));
 }
 
 // ─── Attendance ─────────────────────────────────────────────────────────────

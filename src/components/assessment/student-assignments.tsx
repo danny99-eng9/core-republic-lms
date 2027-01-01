@@ -141,7 +141,7 @@ export function StudentAssignmentsSection({
                     ) : null}
                     {s.signed_url ? (
                       <Button asChild size="sm" variant="outline">
-                        <a href={s.signed_url} target="_blank" rel="noreferrer">
+                        <a href={s.signed_url} target="_blank" rel="noopener noreferrer">
                           Download
                         </a>
                       </Button>

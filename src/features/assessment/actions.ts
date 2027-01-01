@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isExpectedStoragePath, safeInternalPath } from "@/lib/security";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireApproved } from "@/lib/auth/guards";
@@ -26,7 +27,7 @@ function str(formData: FormData, key: string): string {
 
 function back(formData: FormData): string {
   const value = str(formData, "back");
-  return value.startsWith("/") ? value : "/";
+  return safeInternalPath(value);
 }
 
 function backTo(formData: FormData, key: "notice" | "error", message: string): never {
@@ -200,6 +201,22 @@ export async function submitAssignmentAction(formData: FormData): Promise<void> 
     .maybeSingle();
   if (!enrollment)
     backTo(formData, "error", "You are not enrolled in this class.");
+
+  // The recorded path must be this student's own upload for this
+  // assignment — never an arbitrary bucket path supplied by the client.
+  if (
+    storagePath &&
+    !isExpectedStoragePath(
+      storagePath,
+      `${assignment.class_id}/${assignmentId}/${ctx.userId}/`
+    )
+  ) {
+    backTo(formData, "error", "The upload did not complete. Please try again.");
+  }
+  if (storagePath && Number(str(formData, "sizeBytes")) > 50 * 1024 * 1024) {
+    await supabase.storage.from("submissions").remove([storagePath]);
+    backTo(formData, "error", "That file is over 50 MB. Please compress it and try again.");
+  }
 
   const { data: existing } = await supabase
     .from("submissions")

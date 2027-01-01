@@ -48,6 +48,8 @@ export function RegisterForm() {
     <div className="space-y-5">
       <GoogleAuthButton />
       <form action={action} className="space-y-5" noValidate>
+        {/* Honeypot: hidden from people, filled by spam bots. */}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       {state.error ? (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
           {state.error}
@@ -76,7 +78,7 @@ export function RegisterForm() {
       <div>
         <Label htmlFor="password">Password</Label>
         <PasswordInput id="password" name="password" autoComplete="new-password" required className="mt-1" />
-        <p className="mt-1 text-xs text-ink/60">At least 8 characters.</p>
+        <p className="mt-1 text-xs text-ink/60">At least 10 characters — a short phrase works well.</p>
         <FieldError errors={state.fieldErrors} name="password" />
       </div>
 
@@ -117,6 +119,14 @@ export function RegisterForm() {
         <FieldError errors={state.fieldErrors} name="academicBackground" />
       </div>
 
+      <p className="text-center text-xs text-ink/60">
+        By registering, you agree to how we handle your data as described in
+        our{" "}
+        <Link href="/privacy" className="font-medium text-navy-800 underline">
+          Privacy &amp; Data Protection
+        </Link>{" "}
+        page. Your data is protected and never sold.
+      </p>
       <Button type="submit" variant="gold" size="lg" className="w-full" disabled={pending}>
         {pending ? "Creating your account…" : "Create account"}
       </Button>

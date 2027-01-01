@@ -1,5 +1,6 @@
 "use server";
 import { isAllowedMaterialFile } from "@/features/learning/material-types";
+import { isExpectedStoragePath, safeInternalPath } from "@/lib/security";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -25,7 +26,7 @@ function str(formData: FormData, key: string): string {
 
 function back(formData: FormData): string {
   const value = str(formData, "back");
-  return value.startsWith("/") ? value : "/";
+  return safeInternalPath(value);
 }
 
 function backTo(formData: FormData, key: "notice" | "error", message: string): never {
@@ -230,6 +231,15 @@ export async function addFileMaterialAction(formData: FormData): Promise<void> {
   const classId = await classIdForLesson(supabase, lessonId);
   const ctx = await requireClassManager(classId);
 
+  // The recorded path must be the file this class/lesson just uploaded —
+  // never an arbitrary bucket path supplied by the client.
+  if (!isExpectedStoragePath(storagePath, `${classId}/${lessonId}/`)) {
+    backTo(formData, "error", "The upload did not complete. Please try again.");
+  }
+  if (Number(str(formData, "sizeBytes")) > 50 * 1024 * 1024) {
+    await supabase.storage.from("materials").remove([storagePath]);
+    backTo(formData, "error", "That file is over 50 MB. Please compress it or share it as a link instead.");
+  }
   if (!isAllowedMaterialFile(str(formData, "fileName"))) {
     await supabase.storage.from("materials").remove([storagePath]);
     backTo(

@@ -31,6 +31,8 @@ export function ForgotPasswordForm() {
 
   return (
     <form action={action} className="space-y-5" noValidate>
+        {/* Honeypot: hidden from people, filled by spam bots. */}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       {state.error ? (
         <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
           {state.error}

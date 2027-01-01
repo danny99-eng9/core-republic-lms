@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getUserContext, homePathFor } from "@/lib/auth/session";
+import { safeInternalPath } from "@/lib/security";
 
 /**
  * Handles Supabase auth redirects: email verification, password recovery
@@ -13,10 +14,7 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const nextParam = searchParams.get("next");
-  const safeNext =
-    nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
-      ? nextParam
-      : null;
+  const safeNext = nextParam ? safeInternalPath(nextParam, "") || null : null;
 
   if (code) {
     const supabase = await createClient();

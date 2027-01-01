@@ -84,7 +84,7 @@ export function LiveClassSection({
             </Button>
             {meetingUrl ? (
               <Button asChild variant="outline" size="sm">
-                <a href={meetingUrl} target="_blank" rel="noreferrer">
+                <a href={meetingUrl} target="_blank" rel="noopener noreferrer">
                   Open Meet
                 </a>
               </Button>
@@ -376,14 +376,14 @@ export function LessonsSection({
                       <span className="ml-auto flex gap-2">
                         {m.kind === "file" && m.signed_url ? (
                           <Button asChild size="sm" variant="outline">
-                            <a href={m.signed_url} target="_blank" rel="noreferrer">
+                            <a href={m.signed_url} target="_blank" rel="noopener noreferrer">
                               Download
                             </a>
                           </Button>
                         ) : null}
                         {m.kind === "link" && m.url ? (
                           <Button asChild size="sm" variant="outline">
-                            <a href={m.url} target="_blank" rel="noreferrer">
+                            <a href={m.url} target="_blank" rel="noopener noreferrer">
                               {isRecordingLink(m.url) ? "Watch recording" : "Open link"}
                             </a>
                           </Button>

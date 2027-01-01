@@ -158,7 +158,7 @@ export const FAQS = [
   {
     question: "How do you keep children safe online?",
     answer:
-      "Safeguarding matters to us. Tutor accounts on this platform are created and verified by the CORE REPUBLIC administration team — tutors cannot simply sign themselves up to teach your child. Classes run through the platform's timetable and meeting links, and parents manage their child's account. For our full safeguarding approach, contact us on +234 810 434 0258.",
+      "Safeguarding matters to us. Tutor accounts on this platform are created and verified by the CORE REPUBLIC administration team — tutors cannot simply sign themselves up to teach your child. Classes run through the platform's timetable and meeting links, and parents manage their child's account, and children's data is protected and never sold — see our Privacy & Data Protection page (/privacy). For our full safeguarding approach, contact us on +234 810 434 0258.",
   },
   {
     question: "Who will teach my child?",

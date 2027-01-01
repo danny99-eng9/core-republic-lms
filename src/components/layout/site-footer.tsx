@@ -60,6 +60,7 @@ export function SiteFooter() {
             <li><Link href="/tutors" className="hover:text-white">Tutors & instructors</Link></li>
             <li><Link href="/faq" className="hover:text-white">Frequently asked questions</Link></li>
             <li><Link href="/contact" className="hover:text-white">Contact</Link></li>
+            <li><Link href="/privacy" className="hover:text-white">Privacy &amp; data protection</Link></li>
             <li><Link href="/contact#assessment" className="hover:text-white">Book a free assessment</Link></li>
             <li><Link href="/register" className="hover:text-white">Register</Link></li>
             <li><Link href="/login" className="hover:text-white">Log in</Link></li>

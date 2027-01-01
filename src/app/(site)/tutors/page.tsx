@@ -9,7 +9,7 @@ import { AssessmentCta } from "@/components/layout/assessment-cta";
 export const metadata: Metadata = {
   title: "Tutors & Instructors",
   description:
-    "Experienced and professional CORE REPUBLIC tutors, verified by our administration team. Tutor profiles are being added as more teachers join. Book a free assessment & diagnostic test.",
+    "Meet Mr. Olusola Onyenekan, CEO of CORE Republic — English Language Specialist, Public Speaking & Writing Coach — and our experienced, admin-verified tutors. More profiles are being added as teachers join. Book a free assessment & diagnostic test.",
 };
 
 export default function TutorsPage() {
@@ -34,10 +34,11 @@ export default function TutorsPage() {
             tutors appear inside your dashboard with your classes.
           </p>
           <p>
-            We are a growing team, so full tutor profiles — photographs,
-            qualifications, experience and specialisations — are being added
-            here as more teachers join us. Credibility matters to us, and we
-            would rather publish real profiles than fill this page for show.
+            We are a growing team, led by our CEO below. More full tutor
+            profiles — photographs, qualifications, experience and
+            specialisations — are being added here as more teachers join us.
+            Credibility matters to us, and we would rather publish real
+            profiles than fill this page for show.
           </p>
           <p>
             Interested in learning with us? Book a free assessment &amp;

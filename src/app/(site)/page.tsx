@@ -37,6 +37,8 @@ import { EnrolmentStepper } from "@/components/motion/enrolment-stepper";
 import { CtaParticles } from "@/components/motion/cta-particles";
 import { HeroAudience } from "@/components/hero/hero-audience";
 import { AssessmentCta } from "@/components/layout/assessment-cta";
+import { TUTORS } from "@/lib/tutors";
+import { TutorGrid } from "@/features/tutors/tutor-grid";
 
 export const metadata: Metadata = {
   title: "Helping Children Excel in School and Build Skills for the Future",
@@ -520,12 +522,14 @@ export default function HomePage() {
               is created and verified by our administration team.
             </p>
             <p>
-              We are a growing team, so full tutor profiles (photographs,
-              qualifications and specialisations) are being added as more
-              teachers join us. When you enrol, your assigned tutor is
-              confirmed with you and appears in your dashboard.
+              We are a growing team, led by our CEO below. More full tutor
+              profiles (photographs, qualifications and specialisations) are
+              being added as more teachers join us. When you enrol, your
+              assigned tutor is confirmed with you and appears in your
+              dashboard.
             </p>
           </div>
+          <TutorGrid tutors={TUTORS} />
           <Button asChild variant="outline" className="mt-6">
             <Link href="/tutors">About our tutors</Link>
           </Button>
@@ -553,6 +557,18 @@ export default function HomePage() {
               </li>
             ))}
           </ul>
+          <p className="mt-6 max-w-2xl text-sm text-ink/70">
+            <span className="font-semibold text-navy-900">
+              Your data is protected.
+            </span>{" "}
+            Encrypted connections, admin-verified tutors, private files and
+            parent-managed children&apos;s accounts — and we never sell your
+            data.{" "}
+            <Link href="/privacy" className="font-medium text-navy-800 underline">
+              Read our Privacy &amp; Data Protection page
+            </Link>
+            .
+          </p>
         </Reveal>
       </Section>
 
