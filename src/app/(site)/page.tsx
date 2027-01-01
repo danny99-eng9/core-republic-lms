@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   GraduationCap,
   Languages,
 } from "lucide-react";
@@ -38,7 +37,15 @@ import { CtaParticles } from "@/components/motion/cta-particles";
 import { HeroAudience } from "@/components/hero/hero-audience";
 import { AssessmentCta } from "@/components/layout/assessment-cta";
 import { TUTORS } from "@/lib/tutors";
-import { TutorGrid } from "@/features/tutors/tutor-grid";
+import { TeacherShowcase } from "@/features/tutors/teacher-showcase";
+import { FaqAccordion } from "@/components/motion/faq-accordion";
+import {
+  GoldRule,
+  HeadingReveal,
+  HeroFlow,
+  ParallaxFrame,
+  Scene,
+} from "@/components/motion/scene";
 
 export const metadata: Metadata = {
   title: "Helping Children Excel in School and Build Skills for the Future",
@@ -102,7 +109,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero: HERO_TAG at top, audience phrase below it */}
-      <section
+      <HeroFlow
         className="overflow-x-clip bg-navy-900"
         style={{
           backgroundImage:
@@ -161,14 +168,15 @@ export default function HomePage() {
             </div>
           </HeroVisual>
         </div>
-      </section>
+      </HeroFlow>
 
       {/* Audiences separated — every programme under its audience */}
-      <Section>
+      <Section flow from="navy" to="mist">
         <Reveal>
-          <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+          <GoldRule className="mb-4" />
+          <HeadingReveal className="text-2xl font-bold text-navy-900 sm:text-3xl">
             Learning for children, and learning for adults — kept separate
-          </h2>
+          </HeadingReveal>
           <p className="mt-2 max-w-2xl text-ink/70">
             Choose your learner first. Every programme sits under the audience
             it belongs to.
@@ -219,11 +227,12 @@ export default function HomePage() {
       </Section>
 
       {/* Popular programmes — no prices; fees by phone/WhatsApp */}
-      <Section muted>
+      <Section muted flow from="white" to="white">
         <Reveal>
-          <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+          <GoldRule className="mb-4" />
+          <HeadingReveal className="text-2xl font-bold text-navy-900 sm:text-3xl">
             Popular programmes
-          </h2>
+          </HeadingReveal>
           <p className="mt-2 max-w-2xl text-ink/70">
             For fees and more details, contact us on{" "}
             <a
@@ -244,7 +253,7 @@ export default function HomePage() {
                   href={card.href}
                   className="group block h-full overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm transition duration-300 hover:shadow-xl"
                 >
-                  <div className="overflow-hidden [transform:translateZ(24px)]">
+                  <ParallaxFrame className="[transform:translateZ(24px)]">
                     <Image
                       src={card.image}
                       alt={card.alt}
@@ -252,7 +261,7 @@ export default function HomePage() {
                       height={560}
                       className="aspect-[11/7] w-full object-cover transition duration-500 group-hover:scale-105"
                     />
-                  </div>
+                  </ParallaxFrame>
                   <div className="p-6 [transform:translateZ(16px)]">
                     <h3 className="text-lg font-bold text-navy-900">{card.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-ink/70">
@@ -372,15 +381,18 @@ export default function HomePage() {
       </Section>
 
       {/* Nigerian languages — dedicated section, special emphasis */}
-      <Section>
+      <Section flow from="mist" to="mist">
         <Reveal>
           <p className="text-sm font-semibold uppercase tracking-widest text-gold-700">
             Special emphasis
           </p>
-          <h2 className="mt-2 flex items-center gap-2 text-2xl font-bold text-navy-900 sm:text-3xl">
-            <Languages className="h-8 w-8 shrink-0 text-gold-600" aria-hidden />
+          <HeadingReveal className="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">
+            <Languages
+              className="mr-2 inline h-8 w-8 shrink-0 align-[-0.2em] text-gold-600"
+              aria-hidden
+            />
             Nigerian Languages: Igbo, Yoruba &amp; Hausa
-          </h2>
+          </HeadingReveal>
           <p className="mt-3 max-w-3xl text-ink/75">
             Your mother tongue is your heritage. Whether your family is at home
             in Nigeria or in the diaspora — the UK, US, Canada and beyond — we
@@ -459,7 +471,7 @@ export default function HomePage() {
       </Section>
 
       {/* Free assessment speciality */}
-      <Section muted>
+      <Section muted flow from="white" to="white">
         <Reveal>
           <div id="assessment" className="scroll-mt-24">
             <AssessmentCta />
@@ -468,12 +480,13 @@ export default function HomePage() {
       </Section>
 
       {/* How enrolment works */}
-      <Section>
+      <Section flow from="mist" to="mist">
         <div className="grid items-start gap-10 lg:grid-cols-2">
           <Reveal>
-            <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+            <GoldRule className="mb-4" />
+            <HeadingReveal className="text-2xl font-bold text-navy-900 sm:text-3xl">
               How enrolment works
-            </h2>
+            </HeadingReveal>
             <p className="mt-3 text-ink/70">
               See what is available first — no account needed to explore.
               Registration and enrolment are easy to find whenever you are
@@ -509,12 +522,13 @@ export default function HomePage() {
         </div>
       </Section>
 
-      {/* Tutors */}
-      <Section muted>
+      {/* Tutors — pinned vertical showcase (motion layer) */}
+      <Section muted flow plain from="white" to="white">
         <Reveal>
-          <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+          <GoldRule className="mb-4" />
+          <HeadingReveal className="text-2xl font-bold text-navy-900 sm:text-3xl">
             Meet our tutors
-          </h2>
+          </HeadingReveal>
           <div className="mt-3 max-w-3xl space-y-3 text-ink/75">
             <p>
               CORE REPUBLIC classes are led by experienced and professional
@@ -529,22 +543,22 @@ export default function HomePage() {
               dashboard.
             </p>
           </div>
-          <TutorGrid tutors={TUTORS} />
-          <Button asChild variant="outline" className="mt-6">
-            <Link href="/tutors">About our tutors</Link>
-          </Button>
         </Reveal>
+        <TeacherShowcase tutors={TUTORS} />
+        <Button asChild variant="outline" className="mt-6">
+          <Link href="/tutors">About our tutors</Link>
+        </Button>
       </Section>
 
       {/* Why choose us */}
-      <Section>
+      <Section flow from="mist" to="mist">
         <Reveal>
           <p className="text-xl font-bold text-gold-600 sm:text-2xl">
             {BRAND_HEADLINE}
           </p>
-          <h2 className="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">
+          <HeadingReveal className="mt-2 text-2xl font-bold text-navy-900 sm:text-3xl">
             Why choose CORE REPUBLIC?
-          </h2>
+          </HeadingReveal>
           <p className="mt-3 max-w-2xl text-ink/70">
             We don&apos;t just teach — we nurture confident learners, develop
             future leaders, and prepare children for global success.
@@ -573,27 +587,13 @@ export default function HomePage() {
       </Section>
 
       {/* FAQs preview */}
-      <Section muted>
+      <Section muted flow from="white" to="navy">
         <Reveal>
-          <h2 className="text-2xl font-bold text-navy-900 sm:text-3xl">
+          <GoldRule className="mb-4" />
+          <HeadingReveal className="text-2xl font-bold text-navy-900 sm:text-3xl">
             Frequently asked questions
-          </h2>
-          <div className="mt-6 max-w-3xl divide-y divide-navy-100">
-            {FAQS.slice(0, 5).map((faq) => (
-              <details key={faq.question} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-2 py-4 text-base font-semibold text-navy-900 marker:hidden hover:bg-gold-50 [&::-webkit-details-marker]:hidden">
-                  <span>{faq.question}</span>
-                  <ChevronDown
-                    className="h-5 w-5 shrink-0 text-gold-700 transition-transform duration-300 group-open:rotate-180"
-                    aria-hidden
-                  />
-                </summary>
-                <p className="px-2 pb-4 text-sm leading-relaxed text-ink/75">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
+          </HeadingReveal>
+          <FaqAccordion items={FAQS.slice(0, 5)} className="mt-6 max-w-3xl" />
           <Button asChild variant="outline" className="mt-6">
             <Link href="/faq">See all FAQs</Link>
           </Button>
@@ -601,15 +601,20 @@ export default function HomePage() {
       </Section>
 
       {/* Final enrolment CTA */}
-      <section className="relative overflow-hidden bg-navy-950">
+      <Scene
+        tone="navy"
+        from="mist"
+        className="relative overflow-hidden bg-navy-950"
+        innerClassName="relative"
+      >
         <CtaParticles />
         <Reveal className="relative mx-auto max-w-7xl px-4 py-16 text-center sm:px-6 lg:px-8">
           <p className="text-sm font-semibold uppercase tracking-widest text-gold-400">
             {BRAND_TAGLINE}
           </p>
-          <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-bold text-white sm:text-4xl">
+          <HeadingReveal className="mx-auto mt-3 max-w-2xl text-3xl font-bold text-white sm:text-4xl">
             Start with a free assessment &amp; diagnostic test
-          </h2>
+          </HeadingReveal>
           <p className="mx-auto mt-3 max-w-xl text-white/75">
             For school learners and working professionals alike. Book the free
             assessment, or register now and our team will help you take the
@@ -642,7 +647,7 @@ export default function HomePage() {
             </Button>
           </div>
         </Reveal>
-      </section>
+      </Scene>
     </>
   );
 }

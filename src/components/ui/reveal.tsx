@@ -17,7 +17,7 @@ export function Reveal({
 }: {
   children: ReactNode;
   className?: string;
-  /** Stagger delay in ms; keep tight (50–70ms steps). Capped at 210ms. */
+  /** Stagger delay in ms; keep tight (50–70ms steps). Capped at 280ms. */
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -45,7 +45,7 @@ export function Reveal({
     return () => observer.disconnect();
   }, []);
 
-  const cappedDelay = Math.min(Math.max(delay, 0), 210);
+  const cappedDelay = Math.min(Math.max(delay, 0), 280);
 
   return (
     <div

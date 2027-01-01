@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageHero, Section } from "@/components/layout/page-hero";
 import { Button } from "@/components/ui/button";
 import { TUTORS } from "@/lib/tutors";
-import { TutorGrid } from "@/features/tutors/tutor-grid";
+import { TeacherShowcase } from "@/features/tutors/teacher-showcase";
 import { AssessmentCta } from "@/components/layout/assessment-cta";
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default function TutorsPage() {
         title="Tutors & instructors"
         intro="Experienced and professional tutors, teaching to global standards."
       />
-      <Section>
+      <Section flow plain from="navy" to="white">
         <div className="max-w-3xl space-y-5 text-ink/85">
           <p>
             CORE REPUBLIC classes are led by experienced and professional
@@ -49,8 +49,9 @@ export default function TutorsPage() {
             <Link href="/register">Create your account</Link>
           </Button>
         </div>
-        {/* Real profiles appear here once added in src/lib/tutors.ts. */}
-        <TutorGrid tutors={TUTORS} />
+        {/* Real profiles from src/lib/tutors.ts — same pinned vertical
+            showcase as the homepage (single data source). */}
+        <TeacherShowcase tutors={TUTORS} />
         <div className="mt-10">
           <AssessmentCta compact />
         </div>

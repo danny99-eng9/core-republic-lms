@@ -47,6 +47,22 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/*
+  Motion layer (2027-01-01): gentle native smooth scrolling for anchor
+  glides only — no wheel-inertia/scroll-jack library, so scrollbar,
+  keyboard, anchors and back/forward stay fully native. Anchor targets
+  clear the sticky header. Reduced motion keeps instant jumps.
+*/
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+html {
+  scroll-padding-top: 5.5rem;
 }
 
 /* Visible focus for keyboard navigation (WCAG 2.2 AA) */
@@ -58,15 +74,18 @@ body {
 /*
   Gentle motion system — content rises and fades in as it scrolls into view,
   hero badges float softly. Transform/opacity only, so pages stay fast.
-  Crisp 300ms reveals triggered early (see reveal.tsx) so nothing stalls
-  invisible under a heading. Fully disabled for reduced motion.
+  Reveals triggered early (see reveal.tsx) so nothing stalls invisible
+  under a heading: rise + settle from scale 0.98 with a whisper of blur,
+  ~600ms cinematic ease-out. Fully disabled for reduced motion.
 */
 .reveal {
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(22px) scale(0.98);
+  filter: blur(3px);
   transition:
-    opacity 0.3s ease,
-    transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1),
+    filter 0.6s ease;
 }
 @media (scripting: none) {
   .reveal {
@@ -77,6 +96,7 @@ body {
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 @keyframes float-soft {
@@ -93,24 +113,6 @@ body {
 }
 .animate-float-delayed {
   animation: float-soft 7.5s ease-in-out 1.4s infinite;
-}
-
-/* FAQ accordion: smooth answer entrance */
-@keyframes faq-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-details[open] .faq-answer {
-  animation: faq-in 0.25s ease;
-}
-details > summary::-webkit-details-marker {
-  display: none;
 }
 
 /* Final CTA band: slow golden particle drift (CSS only, no WebGL) */
@@ -163,6 +165,7 @@ details > summary::-webkit-details-marker {
   .reveal {
     opacity: 1;
     transform: none;
+    filter: none;
     transition: none;
   }
   .animate-float,
@@ -170,9 +173,6 @@ details > summary::-webkit-details-marker {
   .animate-orbit,
   .animate-orbit-rev,
   .cta-particle {
-    animation: none;
-  }
-  details[open] .faq-answer {
     animation: none;
   }
 }

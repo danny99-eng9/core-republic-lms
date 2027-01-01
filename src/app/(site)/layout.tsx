@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { LOGO_PATH, BRAND_NAME } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
+import { ScrollProgress } from "@/components/motion/scene";
 
 /**
  * Static placeholder shown while the session-aware header streams in.
@@ -52,6 +53,7 @@ function HeaderFallback() {
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <ScrollProgress />
       <Suspense fallback={<HeaderFallback />}>
         <SiteHeader />
       </Suspense>
